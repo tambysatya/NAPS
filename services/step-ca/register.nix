@@ -7,21 +7,18 @@ let
         owner = "step-ca";
         kind = {provider = "step";};
     };
-    hostname = "ca.${topology.domain}";
-    port = 8443;
+
 in
 {
 naps.services.step-ca = {
     path = ./.;
+    provides = ["ssl-ca"];
     users.step-ca = {service="step-ca"; uid=10006;};
     assets."step-ca" = {
         "step-ca" = {
             reload = ["step-ca.service"];
         };
     };
-    endpoints.https = [
-        {inherit hostname port; extraArgs = {tls="passthrough";}; }
-    ];
     configureListen = addr: {
         services.step-ca.address = addr;
     };

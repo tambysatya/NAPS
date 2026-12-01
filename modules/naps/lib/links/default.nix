@@ -5,5 +5,6 @@
         ./s3.nix
         ./db.nix
         ./ldap.nix
+        ./ssl-ca.nix
     ];
 }
