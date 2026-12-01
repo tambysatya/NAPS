@@ -14,8 +14,8 @@ naps.lib.links.ssl-ca = {
     access = types.submodule {
         options = {inherit (types) reload;};
     };
-    endpoints.tcp= [
-        {inherit hostname port;}
+    endpoints.https= [
+        {inherit hostname port; extraArgs = {tls = "passthrough";};}
     ];
 };
 }
