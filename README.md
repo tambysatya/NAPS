@@ -285,3 +285,4 @@ TODO:
 - choose a strategy to outputs multiple config because .mergeAll vs lib.mkMerge leads to errors (!!!)
 - serviceInstance => replace serviceIdentity in naps.topology (the deployement field is set to null by default)
 - bind to a CVE API to identify flaws on the deployed packets
+- step-renew: step-renew should list all the certificates availables on the machine and refresh them, instead of being configured from naps.inputs.assets. This would allow users to use a different method to refresh the certificates instead of necessarily rely on step-renew
