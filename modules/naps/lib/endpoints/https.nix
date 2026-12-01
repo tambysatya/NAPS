@@ -88,7 +88,7 @@ let
                     mode tcp
                     ${utils.backendsConfig
                         vmname
-                        (ep // {port = 443;}) # we override the port in forward mode: we always use HTTPs 
+                        (ep // {globalPort = 443;}) # if the connection is non-local: use 443 (to connect to the reverse proxy) 
                         (allinstances.${utils.epToString ep}.instances)}
                 '';
             endpointsPerEnv = lib.mapAttrsToList (_: {endpoints,...}: endpoints) forward;
