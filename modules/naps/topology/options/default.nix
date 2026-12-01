@@ -69,6 +69,11 @@ let
                 type = types.attrsOf types.serviceInstance;
                 default = {};
             };
+            defaultServices = lib.mkOption {
+                description = "Default services deployed on each environment, and the their default instance configuration. Instance names are prefixed using vmname:";
+                type = types.attrsOf types.serviceInstance;
+                default = {};
+            };
 
             vmSubnet = lib.mkOption {
                 type = types.str;

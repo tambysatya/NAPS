@@ -54,12 +54,22 @@ let
                      config.naps.topology.vms;
         in lib.mkMerge ret; 
 
+    defaultInstances = 
+        let processVM = vmname: definsname: insconf:
+                let insname = "${vmname}:${definsname}";
+                in {${insname} = insconf;};
+        in lib.mkMerge 
+                (lib.mapAttrsToList 
+                    (vmname: vmconf: lib.mkMerge (lib.mapAttrsToList (processVM vmname) config.naps.topology.defaultServices))
+                    config.naps.topology.vms);
+
     addInstanceToService =
         srvuid: srv@{deployement, is, ...}:{ 
             ${is}.instances.${srvuid} = srv;
         };
 in {
     imports = [./options.nix];
+    naps.topology.services = defaultInstances;
     naps.envs = lib.mkMerge [
             (lib.mkMerge (lib.mapAttrsToList generateEnvs config.naps.topology.vms))
             {
