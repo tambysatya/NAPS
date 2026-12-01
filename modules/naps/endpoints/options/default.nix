@@ -81,12 +81,13 @@ in {
         type = types.attrsOf (types.attrsOf exposesIR);
         default = {};
     };
+    /* # TODO: wrong type, invalid. Should be something linek Map EndpointName (Map hostName Host)
     options.naps.endpoints.consumers= lib.mkOption {
         description = "Endpoints consumers: Map Protocol (Map hostname:port {endpoint, hosts})";
         type = types.attrsOf (types.attrsOf reachesIR);
         default = {};
-    };
-    
+    }; 
+    */
     options.naps.endpoints.perEnv = lib.mkOption {
         description = "Endpoints exposed and reached by each environment: Map EnvUID (Map Protocol {exposed, reached})";
         type = types.attrsOf (types.attrsOf envIR);

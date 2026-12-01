@@ -39,6 +39,9 @@
             };
         };
     };
+    defaultServices = {
+        "default:step-renew".is = "step-renew";
+    };
     hosts = {
       cpuhost1 = {
         ipAddress = "192.168.2.200";

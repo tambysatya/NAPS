@@ -15,7 +15,6 @@ let
     processReaches = 
         insname: ins: protocol: epname: endpoint@{hostname, port, ...}: {
             all.${protocol}.${epname} = endpoint;
-            consumers.${protocol}.${epname} = {inherit endpoint; instances.${insname} = ins;};
             perVM.${utils.insHostUID ins} = {
                 ${protocol}.reaches.${utils.insEnvUID ins} = {
                     env = utils.insEnv ins;

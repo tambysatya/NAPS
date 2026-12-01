@@ -70,11 +70,10 @@ let
     serviceInfo = config: id:
         let srvname = serviceName config id;
         in config.naps.services.${srvname};
-
 in vars // {
     inherit partitionAttrs concatMapAttrsStringsSep concatMapAttrsToList;
     inherit mergeAll pathToMountUnit;
     inherit hasDupplicate getFirstDupplicate;
-    inherit serviceName servicePriority serviceTags serviceInfo;
+    #inherit serviceName servicePriority serviceTags serviceInfo;
     inherit checkType;
 }

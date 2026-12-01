@@ -40,6 +40,8 @@ let
         ./services/openldap/register.nix
         ./services/postgres/register.nix
         ./services/step-ca/register.nix
+
+        ./services/step-renew/register.nix
     ];
     compileModule = # A SINGLE FUNCTION TO RULE THEM ALL
         {
