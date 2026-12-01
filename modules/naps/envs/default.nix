@@ -4,6 +4,7 @@ let
     utils = import ./lib {inherit flakeRoot inputs lib;};
 
 
+    mkCTName = vmname: insuid: "ct-${insuid}";
     
     /* Generates all envs (for vm + containers) */
     generateEnvs =  
@@ -11,7 +12,9 @@ let
         let
             containers = vmconf.containers;
             mkCTEnv = 
-                i: ctname: {
+                i: insuid: 
+                let ctname = mkCTName vmname insuid;
+                in {
                     ${ctname} = {
                         type = "container";
                         host = {
@@ -45,7 +48,7 @@ let
             processCT = vmname: srvuid: {
                 ${srvuid} = {
                     inherit (config.naps.topology.services.${srvuid}) priority tags is config;
-                    deployement = config.naps.envs.containers.${srvuid};
+                    deployement = config.naps.envs.containers.${mkCTName vmname srvuid};
                 };
             };
             ret = utils.concatMapAttrsToList
@@ -54,26 +57,69 @@ let
                      config.naps.topology.vms;
         in lib.mkMerge ret; 
 
-    defaultInstances = 
-        let processVM = vmname: definsname: insconf:
-                let insname = "${vmname}:${definsname}";
-                in {${insname} = insconf;};
-        in lib.mkMerge 
-                (lib.mapAttrsToList 
-                    (vmname: vmconf: lib.mkMerge (lib.mapAttrsToList (processVM vmname) config.naps.topology.defaultServices))
-                    config.naps.topology.vms);
-
     addInstanceToService =
         srvuid: srv@{deployement, is, ...}:{ 
             ${is}.instances.${srvuid} = srv;
         };
+
+
+    /* default instances */
+
+    allDeclaredEnvs = builtins.concatLists (lib.mapAttrsToList (vmname: vmconf: [vmname] ++ vmconf.containers) config.naps.topology.vms);
+    defaultServicesDeclaration = 
+        let processVM = envuid: definsname: insconf:
+                let insname = "${envuid}:${definsname}";
+                in {${insname} = insconf;};
+        in lib.mkMerge 
+                (map
+                    (envuid: lib.mkMerge (lib.mapAttrsToList (processVM envuid) config.naps.topology.defaultServices))
+                    allDeclaredEnvs);
+    processVMServices =
+        vmname: vmconf:
+        let
+            inherit (vmconf) services containers;
+            mkDefaultServices =
+                env: 
+                lib.mkMerge 
+                    (lib.mapAttrsToList 
+                        (insname: ins: 
+                            {
+                                "${utils.envUID env}:${insname}" = {
+                                    inherit (ins) priority tags is config;
+                                    deployement = env;
+                                }; 
+                            } )
+                        config.naps.topology.defaultServices);
+            processSrv = srvuid: {
+                ${srvuid} = {
+                    inherit (config.naps.topology.services.${srvuid}) priority tags is config;
+                    deployement = config.naps.envs.vms.${vmname};
+                };
+            };
+            processCT = 
+                srvuid: 
+                let deployement = config.naps.envs.containers.${mkCTName vmname srvuid};
+                in lib.mkMerge [
+                    { # Service instance
+                        ${srvuid} = {
+                            inherit (config.naps.topology.services.${srvuid}) priority tags is config;
+                            inherit deployement;
+                        };
+                    }
+                ];
+
+        in lib.mkMerge [
+            (lib.mkMerge (map processSrv services))
+            (lib.mkMerge (map processCT containers))
+            (mkDefaultServices config.naps.envs.vms.${vmname})
+        ];
+
 in {
     imports = [./options.nix];
-    naps.topology.services = defaultInstances;
     naps.envs = lib.mkMerge [
             (lib.mkMerge (lib.mapAttrsToList generateEnvs config.naps.topology.vms))
             {
-                instances = declaredInstances;
+                instances = lib.mkMerge (lib.mapAttrsToList processVMServices config.naps.topology.vms);
                 all = lib.mkMerge [config.naps.envs.vms config.naps.envs.containers];
                 outputs = lib.mkMerge (
                             lib.mapAttrsToList (utils.initializeVMNetworking config) config.naps.envs.vms ++
