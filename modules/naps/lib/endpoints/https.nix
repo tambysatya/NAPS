@@ -88,7 +88,7 @@ let
                     mode tcp
                     ${utils.backendsConfig
                         vmname
-                        (ep // {port = 443;}) # we override the port in forward mode: we always use HTTPs
+                        ep
                         (allinstances.${utils.epToString ep}.instances)}
                 '';
             endpointsPerEnv = lib.mapAttrsToList (_: {endpoints,...}: endpoints) forward;
