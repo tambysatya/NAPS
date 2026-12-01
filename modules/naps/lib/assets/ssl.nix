@@ -168,7 +168,7 @@ in {
                 in {
                     config.services.step-renew = {
                         enable = true;
-                        caURL = "ca.${config.naps.topology.domain}";
+                        caURL = "ca.${config.naps.topology.domain}:8443";
                         #caFingerprint = builtins.readFile "${path}/.secrets/git/fingerprint"; # done directly in the service config in services/step-renew/default.nix
                         certs = [{inherit hostname reload sslFormat;}];
                     };

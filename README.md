@@ -286,3 +286,4 @@ TODO:
 - serviceInstance => replace serviceIdentity in naps.topology (the deployement field is set to null by default)
 - bind to a CVE API to identify flaws on the deployed packets
 - step-renew: step-renew should list all the certificates availables on the machine and refresh them, instead of being configured from naps.inputs.assets. This would allow users to use a different method to refresh the certificates instead of necessarily rely on step-renew
+- https: endpoints in PASSTHROUGH must be listening on 443. This should be forced (either by creating a new endpoint type or by enforcing it in the typing)
