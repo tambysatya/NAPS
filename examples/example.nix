@@ -40,7 +40,7 @@
         };
     };
     defaultServices = {
-        "def:step-renew".is = "step-renew";
+        "default:step-renew".is = "step-renew";
     };
     hosts = {
       cpuhost1 = {
