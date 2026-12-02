@@ -150,10 +150,13 @@ let
             # Since the passthrough failed, we try to terminate the TLS.
             frontend reverse_http_termination
                 mode http
-                bind 127.0.0.3:443 ssl crt-list ${crtlist}
-                option forwardfor
-                http-request set-header X-Forwarded-Proto https
-                http-request set-header X-Forwarded-Port 443
+                bind 127.0.0.3:443 ${lib.optionalString (termination != {}) "ssl crt-list ${crtlist}"}
+                ${lib.optionalString (termination != {}) 
+                    ''x'
+                    option forwardfor
+                    http-request set-header X-Forwarded-Proto https
+                    http-request set-header X-Forwarded-Port 443
+                    ''}
                 use_backend %[req.hdr(host),lower,map_dom(${mapTermination},be_http_404)]
 
             ${generateReverseBackend vmenv reverse}
