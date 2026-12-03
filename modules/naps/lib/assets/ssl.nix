@@ -159,20 +159,6 @@ in {
                             (args.installArgs.sslFormat == "haproxy")
                             (installHAproxy secname args.generateArgs)}
                       '';
-            /* ExtraConfig: if an SSL certificate is deployed, step-renew is enabled
-               to automatically refresh it */
-            config = asset@{generateArgs, installArgs, reload,...}:
-                let 
-                    inherit (generateArgs) hostname;
-                    inherit (installArgs) path sslFormat;
-                in {
-                    config.services.step-renew = {
-                        enable = true;
-                        caURL = "ca.${config.naps.topology.domain}";
-                        #caFingerprint = builtins.readFile "${path}/.secrets/git/fingerprint"; # done directly in the service config in services/step-renew/default.nix
-                        certs = [{inherit hostname reload sslFormat;}];
-                    };
-            };
         };
     };
 }

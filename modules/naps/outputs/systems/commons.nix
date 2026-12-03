@@ -39,6 +39,7 @@ let
                 specialArgs = {
                     inherit flakeRoot path;  
                     inherit (config) naps;
+                    envuid = ctname;
                 };
                 config = {
                     security.pki.certificateFiles = [

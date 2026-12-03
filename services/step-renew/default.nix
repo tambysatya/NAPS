@@ -1,36 +1,24 @@
-{flakeRoot, inputs, lib, path, ... }:
+{flakeRoot, lib, inputs, pkgs, config, naps, envuid, path, ...}:
 
-let customtypes = import ../../lib/types {inherit lib inputs;};
-in {
-  imports = [
-    ./bootstrap.nix # bootstrap step-ca at the first launch
-    ./renew.nix
-  ];
+let 
+    utils = import "${flakeRoot}/lib" {inherit lib inputs;};
 
-  options.services.step-renew = {
-    enable = lib.mkEnableOption "Renew certificates using Step CA";
+    tls_assets = naps.assets.perEnv.${envuid}.tls or {};
+    assetToCert = 
+        assetname: asset@{generateArgs, installArgs, reload}:
+        {
+            inherit (generateArgs) hostname;
+            inherit (installArgs) sslFormat;
+            inherit reload;
+        };
 
-    caURL = lib.mkOption {
-      type = lib.types.str;
-      description = "Step CA URL.";
-      example = "https://step.example.com:8443";
+in lib.mkIf (tls_assets != {}) {
+    services.step-renew = {
+        enable = true;
+        caURL = "ca.${naps.topology.domain}";
+        caFingerprint = builtins.readFile "${path}/.secrets/git/fingerprint";
+        certs = lib.mapAttrsToList assetToCert tls_assets;
     };
-
-    caFingerprint = lib.mkOption {
-      type = lib.types.str;
-      description = "Step CA fingerprint.";
-      default = builtins.readFile "${path}/.secrets/git/fingerprint";
-    };
-
-    stepPath = lib.mkOption {
-      type = lib.types.path;
-      default = "/var/lib/step";
-      description = "STEPPATH.";
-    };
-
-    certs = lib.mkOption {
-      default = [];
-      type = lib.types.listOf customtypes.sslCertificate;
-    };
-  };
 }
+
+

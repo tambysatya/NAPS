@@ -12,6 +12,7 @@ in
 
 naps.services.keycloak = {
     path = ./.;
+    provides = ["single-sign-on"];
     users.keycloak = {service ="keycloak"; uid=10002;};
     assets."plain" = {
             # WARNING: keycloak initial password is stored in plain text TODO add a warning

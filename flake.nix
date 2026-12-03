@@ -56,6 +56,7 @@ let
                modules = [
                   "${nixpkgs}/nixos/modules/misc/assertions.nix"
                   ./modules/naps
+
                 ] ++ modules ++ services;
            });
     compileConfig = args: (compileModule args).config;
@@ -74,13 +75,15 @@ let
                                 lib.nixosSystem {
                                     inherit system; 
                                     specialArgs = {
-                                        inherit inputs flakeRoot vmname;
+                                        inherit inputs flakeRoot;
+                                        envuid = vmname;
                                         naps = naps // {outputs = {systems = {}; domains = {};}; };
                                         extraArgs = extraArgs // view conf; # passing extraArgs as well (to transmit to the containers)
                                     } // extraArgs // view conf;
                                     modules = [
                                         inputs.disko.nixosModules.disko    
 
+                                        ./modules/step-renew # the module of the custom package step-renew
                                         vmconf
                                     ];
                                 })
