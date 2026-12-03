@@ -14,7 +14,7 @@ let
     types = lib.types // filestypes // nettypes // endpointstypes // volumes // assets // links // deployement // users;
 
 
-    serviceOptions = config: {...}: {
+    serviceOptions = types.submodule {
             options = {
                 provides =  lib.mkOption {
                     description = "List of links provided by this service";
@@ -36,6 +36,10 @@ let
                     description = "Persistent directories, managed by the service. The napsstructure must explicitely declare a persistent storage for each of them";
                     type = types.attrsOf types.resource;
                     default = {};
+                };
+                backups = lib.mkOption {
+                    description = "Generate a script to backup all the persistent resources";
+                    type = types.backupMethod;
                 };
                 endpoints = lib.mkOption {
                     description = "Various endpoints exposed by the service";
@@ -74,21 +78,6 @@ let
             };
     };
 
-    /*
-    # a simple decoration of serviceOptions
-    internalServiceOptions = config: {...}: {
-        imports = [(serviceOptions config)]; #TODO good practice ? Or config is implicit ?
-        options = {
-            instances = lib.mkOption {
-                description = "Map InstanceName ServiceInstance";
-                internal = true;
-                type = types.attrsOf types.serviceInstance;
-                default = {};
-            };
-        };
-    };
-*/
 in {
-    serviceOptions = config: types.submodule (serviceOptions config);
-    #internalServiceOptions = config: types.submodule (internalServiceOptions config);
+    inherit serviceOptions;
 }

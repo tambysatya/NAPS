@@ -60,7 +60,7 @@ disk = types.submodule {
     };
 };
 
-/* A persistent resource, which is migrable and backupable and that is referred to using a unique identifierw*/
+/* A persistent resource, which is migrable and backupable and that is referred to using a unique identifier*/
 resource = types.submodule {
     options = {
         path = lib.mkOption {
@@ -85,5 +85,18 @@ resource = types.submodule {
     };
 };
 
+/* How to backup a resource: each service should provide a way to backup each data */
+backupMethod = types.submodule {
+    options = {
+        script = lib.mkOption {
+            description = ''
+                Given a disk specified by the user, how to backup all the resources
+                backup_disk -> script
+            '';
+            type = types.nullOr (types.functionTo types.str);
+            default = null;
+        };
+    };
+};
 
 }
