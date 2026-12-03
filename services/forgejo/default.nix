@@ -1,4 +1,4 @@
-{flakeRoot, inputs, config, lib, pkgs, path, vmname, naps, ... }:
+{flakeRoot, inputs, config, lib, pkgs, path, envuid, naps, ... }:
 let
     utils = import "${flakeRoot}/lib" {inherit lib inputs;};
     domain = naps.topology.domain;

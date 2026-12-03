@@ -1,4 +1,4 @@
-{flakeRoot, lib, inputs, pkgs, config, naps, vmname, path, ...}:
+{flakeRoot, lib, inputs, pkgs, config, naps, envuid, path, ...}:
 
 let 
     utils = import "${flakeRoot}/lib" {inherit lib inputs;};
