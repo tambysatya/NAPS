@@ -31,6 +31,9 @@ naps.services.nextcloud = {
         s3 = [
             {bucket = "nextcloud"; inherit owner reload;}
         ];
+        single-sign-on = [
+            {inherit reload;}
+        ];
     };
     persistent = {
         "/var/lib/nextcloud/config" = {shareable=true; inherit owner reload;};
