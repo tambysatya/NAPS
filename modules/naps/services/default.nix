@@ -44,6 +44,16 @@ let
                 };
         in lib.mkMerge (lib.mapAttrsToList processLink links);
 
+    dependenciesProcessor =
+        insname: ins: srvuid: links:
+        let
+            processLink = 
+                linkname: _:
+                {
+                    ${insname}.dependsOn = builtins.attrNames config.naps.links.all.${linkname}.providers;
+                };
+        in lib.mkMerge (lib.mapAttrsToList processLink links);
+
 
 
 
@@ -65,5 +75,6 @@ in {
             (lib.mkMerge (lib.mapAttrsToList (processService provideProcessor "provides") config.naps.services))
             (lib.mkMerge (lib.mapAttrsToList (processService linksProcessor "links") config.naps.services))
         ];
+        inputs.dependencies = lib.mkMerge (lib.mapAttrsToList (processService dependenciesProcessor "links") config.naps.services);
     };
 }

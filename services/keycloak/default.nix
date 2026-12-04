@@ -20,6 +20,7 @@ in {
                     useSSL = true;
                     host = "postgres.${naps.topology.domain}";
                     caCert = "/etc/intermediate_ca.crt";
+                    createLocally = false;
                   };
                   settings = {
                     hostname = servicevhost;

@@ -7,5 +7,7 @@ in {
         ./assets.nix
         ./endpoints.nix
         ./links.nix
+
+        ./dependencies.nix
     ];
 }
