@@ -20,6 +20,8 @@ in {
 
              ./persistent # data persistency
 
+             ./dependencies # dependencies between service instances
+
 
              # Intermediate representations
              ####
