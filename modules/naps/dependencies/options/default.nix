@@ -31,6 +31,16 @@ let
         };
     };
 
+    scripts = types.submodule {
+        options = {
+            shutdown = lib.mkOption {
+                description = "Shutdowns all the services and their dependencies";
+                type = types.str;
+                default = "";
+            };
+        };
+    };
+
 in {
     options.naps.dependencies.ir.nexts = lib.mkOption {
         description = "Nodes following the current node";
@@ -53,13 +63,14 @@ in {
         description = "Source nodes: i.e nodes having no dependencies";
         readOnly = true;
         type = types.attrsOf node;
-        default = lib.filterAttrs (insuid: node: node.dependsOn == {}) config.naps.dependencies.graph;
+        default = lib.filterAttrs (insuid: _: node.prevs == {}) config.naps.envs.instances; # TODO the node is not created if it does not have any precedences ?
     };
     options.naps.dependencies.sinks= lib.mkOption {
         description = "Sinks nodes: i.e nodes required by no other services";
         readOnly = true;
         type = types.attrsOf node;
-        default = lib.filterAttrs (insuid: node: node.requiredBy == {}) config.naps.dependencies.graph;
+        default = lib.filterAttrs (insuid: node: node.nexts == {}) config.naps.dependencies.graph;
     };
+
 
 }
