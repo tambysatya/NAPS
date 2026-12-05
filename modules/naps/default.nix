@@ -23,10 +23,12 @@ in {
              ./dependencies # dependencies between service instances
 
 
-             # Intermediate representations
-             ####
             
-             ./outputs];
+             ./outputs
+
+             ./commands # CLI-scripts
+
+             ];
 
 /*  
   config.assertions = lib.mapAttrsToList
