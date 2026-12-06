@@ -1,4 +1,4 @@
-{flakeRoot, lib, inputs,config,...}:
+{flakeRoot, lib, inputs,config, pkgs, ...}:
 
 /* Summarize all the commands of the naps tool */
 
@@ -10,16 +10,8 @@ let
         options = {
             generate = lib.mkOption {
                 description  = "Generates all the assets of the infrastructure";
-                type = types.str;
-                default = config.naps.assets.outputs.scripts.generate;
-            };
-            upload = lib.mkOption {
-                description = ''
-                    Uploads and install the assets on an environment using ssh
-                    Map ServiceUID Script
-                '';
-                type = types.attrsOf types.str;
-                default = {};
+                type = types.path;
+                default = pkgs.writeShellScript "generate-assets.sh" config.naps.assets.outputs.scripts.generate;
             };
         };
     };
@@ -30,17 +22,17 @@ let
                     Shutdown a given service instance (and all its dependencies).
                     Map ServiceUID Script
                 '';
-                type = types.attrsOf types.str;
+                type = types.attrsOf types.path;
                 default = {};
             };
             backup = lib.mkOption {
                 description = "Backups the persistent data. Map ServiceUID Script";
-                type = types.attrsOf types.str;
+                type = types.attrsOf types.path;
                 default = {};
             };
             restart = lib.mkOption {
                 description = "Restarts a given service instance. Map ServiceUID Script";
-                type = types.attrsOf types.str;
+                type = types.attrsOf types.path;
                 default = {};
             };
         };
@@ -52,17 +44,25 @@ let
                     Shutdown a given virtual-machine
                     Map VMName Script
                 '';
-                type = types.attrsOf types.str;
+                type = types.attrsOf types.path;
                 default = {};
             };
             update = lib.mkOption {
                 description = "Update a virtual machine configuration and refresh its secrets";
-                type = types.attrsOf types.str;
+                type = types.attrsOf types.path;
                 default = {};
             };
             reboot = lib.mkOption {
                 description = "Reboots a virtual machine";
-                type = types.attrsOf types.str;
+                type = types.attrsOf types.path;
+                default = {};
+            };
+            install-assets = lib.mkOption { 
+                description = ''
+                    Uploads and install the assets on an environment using ssh
+                    Map VMName Script
+                '';
+                type = types.attrsOf types.path;
                 default = {};
             };
         };

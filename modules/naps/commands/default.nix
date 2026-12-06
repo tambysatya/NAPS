@@ -5,7 +5,11 @@
 let
     utils = import ./lib {inherit flakeRoot inputs lib config pkgs;};
 in {
-    imports = [./options];
+    imports = [
+        ./options
+
+        ./assets.nix
+    ];
 }
 
 

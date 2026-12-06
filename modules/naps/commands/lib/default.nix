@@ -10,18 +10,29 @@ let
             port ? 22,  
             script, # : Text
         }:
-        let env = config.naps.envs.all.${envuid};
+        let 
             ip = config.naps.topology.vms.${utils.envHostUID env}.ip; 
-            scriptFile = pkgs.writeText commandName script;
+            scriptFile = pkgs.writeText "content-${commandName}" script;
             remoteCommand = 
                 if utils.isContainer env
-                    then "nixos-container run ${lib.escapeShellArg (utils.envUID env)} -- bash -s";
-                    else "bash -s"
-        in if utils.isContainer env
-            then ""
-            else "ssh root@${ip} -p ${lib.toString port} '${remoteCommand}' < ${scriptFile}";
+                    then "nixos-container run ${lib.escapeShellArg (utils.envUID env)} -- bash -s"
+                    else "bash -s";
+        in pkgs.writeShellScript 
+                commandName 
+                '' 
+                    ssh root@${ip} \
+                        -p ${lib.toString port} \
+                        '${remoteCommand}' \
+                        < ${scriptFile}
+                '';
+
+    /* Texts wrapppers */
+    YELLOW="\\e[33m";
+    NC="\\e[0m";   # No Color
+    yellow = str: "${YELLOW}${str}${NC}";
 
 in
 utils // {
     inherit mkSSHCommand;
+    inherit yellow;
 }
