@@ -1,9 +1,9 @@
-{flakeRoot, lib, inputs,config,...}:
+{flakeRoot, lib, inputs, config, pkgs, ...}:
 
 /* Summarize all the commands of the naps tool */
 
 let
-    utils = import "${flakeRoot}/lib" {inherit inputs lib;};
+    utils = import ./lib {inherit flakeRoot inputs lib config pkgs;};
 in {
     imports = [./options];
 }
