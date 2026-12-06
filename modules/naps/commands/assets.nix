@@ -17,7 +17,7 @@ let
             '';
             remoteScript = ''
                 export PREFIX=/
-                export SRCPREFIX=/root
+                export SRCPREFIX=/root/${vmname}-assets
                 
                 echo -e "${utils.yellow "Installing assets on ${vmname}."}"
                 ${scriptContent}
