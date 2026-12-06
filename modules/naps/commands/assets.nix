@@ -9,7 +9,7 @@ let
         vmname: scriptContent:
         let 
             uploadAssets = ''
-                echo "${utils.yellow "Uploading assets on ${vmname}."}"
+                echo -e "${utils.yellow "Uploading assets on ${vmname}."}"
                 scp -r \
                     ${utils.paths.perVM}/${vmname} \
                     root@${config.naps.envs.all.${vmname}.ip}:${vmname}-assets 
@@ -19,10 +19,10 @@ let
                 export PREFIX=/
                 export SRCPREFIX=/root
                 
-                echo "${utils.yellow "Installing assets on ${vmname}."}"
+                echo -e "${utils.yellow "Installing assets on ${vmname}."}"
                 ${scriptContent}
 
-                echo "${utils.yellow "Cleaning the remote assets directory"}"
+                echo -e "${utils.yellow "Cleaning the remote assets directory"}"
                 rm -R ${vmname}-assets
             '';
             installAssets = 
@@ -39,9 +39,9 @@ let
             set -euo pipefail
             ${uploadAssets}
             ${installAssets}
-            echo "${utils.yellow "Assets were successfully installed on ${vmname}."}"
+            echo -e "${utils.yellow "Assets were successfully installed on ${vmname}."}"
         '';
 in 
 {
-    naps.commands.vms.install-assets = lib.mapAttrs mkInstallScript config.naps.assets.outputs.scripts.install;
+    naps.commands.subcommands.vms.install-assets = lib.mapAttrs mkInstallScript config.naps.assets.outputs.scripts.install;
 }

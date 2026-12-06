@@ -4,12 +4,55 @@
 
 let
     utils = import ./lib {inherit flakeRoot inputs lib config pkgs;};
+
+
+    # We have an attrset of subcommands
+    processAttrs =
+        attrs:
+        let
+            generateEntry =
+                key: attrsOrPath:
+                ''
+                    ${key})
+                        shift
+                        ${generateSubcommand attrsOrPath}
+                        ;;
+                '';
+        in 
+        ''
+        case "''${1:-}" in
+            ${lib.concatStringsSep "\n" (lib.mapAttrsToList generateEntry attrs)}
+
+            *)
+                if [[ -z "''${1:-}" ]]; then
+                    echo "Missing argument in $ARGS"
+                else
+                    echo "Unknown subcommand $1"
+                fi
+                ;;
+        esac
+        '';
+    generateSubcommand = 
+        attrsOrPath:
+        if builtins.isAttrs attrsOrPath && ! lib.isDerivation attrsOrPath
+            then processAttrs attrsOrPath
+        else attrsOrPath;
+
+
+
 in {
     imports = [
         ./options
 
         ./assets.nix
     ];
+    config.naps.commands.main = 
+        pkgs.writeShellScript 
+            "naps" 
+            ''
+                ARGS="$1"
+                ${generateSubcommand config.naps.commands.subcommands}
+            '';
 }
 
 

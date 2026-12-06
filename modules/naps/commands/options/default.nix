@@ -39,6 +39,7 @@ let
     };
     vms = types.submodule {
         options = {
+            /*
             shutdown = lib.mkOption {
                 description  = ''
                     Shutdown a given virtual-machine
@@ -57,6 +58,7 @@ let
                 type = types.attrsOf types.path;
                 default = {};
             };
+            */
             install-assets = lib.mkOption { 
                 description = ''
                     Uploads and install the assets on an environment using ssh
@@ -69,6 +71,7 @@ let
     };
     subcommands = types.submodule {
         options = {
+            /*
             assets = lib.mkOption {
                 description  = "Assets-related scripts";
                 type = assets;
@@ -77,6 +80,7 @@ let
                 description  = "ServiceInstances administration";
                 type = instances;
             };
+            */
             vms = lib.mkOption {
                 description  = "Virtual-Machines administration";
                 type = vms;
@@ -88,9 +92,13 @@ let
 
 in {
 
-options.naps.commands = lib.mkOption {
+options.naps.commands.subcommands = lib.mkOption {
     description = "All the commands used in the naps command line tool";
     type = subcommands;
+};
+options.naps.commands.main = lib.mkOption {
+    description = "The main script.";
+    type = types.path;
 };
 
 }
