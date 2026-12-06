@@ -29,7 +29,7 @@ let
 in {
     imports = [./options];
     naps.dependencies.ir = lib.mkMerge (lib.mapAttrsToList generateEdges config.naps.inputs.dependencies);
-    naps.dependencies.graph = lib.mapAttrs generateGraph config.naps.inputs.dependencies;
+    naps.dependencies.graph = lib.mapAttrs generateGraph config.naps.envs.instances; #mapped on all instances (not only the ones specified as inputs)
 }
 
 

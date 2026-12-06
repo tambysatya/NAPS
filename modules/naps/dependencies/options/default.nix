@@ -63,7 +63,7 @@ in {
         description = "Source nodes: i.e nodes having no dependencies";
         readOnly = true;
         type = types.attrsOf node;
-        default = lib.filterAttrs (insuid: _: node.prevs == {}) config.naps.envs.instances; # TODO the node is not created if it does not have any precedences ?
+        default = lib.filterAttrs (insuid: node: node.prevs == {}) config.naps.dependencies.graph; 
     };
     options.naps.dependencies.sinks= lib.mkOption {
         description = "Sinks nodes: i.e nodes required by no other services";
