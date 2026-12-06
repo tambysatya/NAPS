@@ -37,6 +37,8 @@ let
         pkgs.writeShellScript "install-${vmname}.sh"
         ''
             set -euo pipefail
+
+            set -x
             ${uploadAssets}
             ${installAssets}
             echo -e "${utils.yellow "Assets were successfully installed on ${vmname}."}"
