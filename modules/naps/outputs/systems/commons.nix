@@ -6,6 +6,20 @@ let
                       pkgs.htop pkgs.wget
                       pkgs.molly-guard
                       pkgs.rxvt-unicode];
+    mkUser = name: {service, uid}:
+        {
+            users.${name} = {
+               inherit uid;
+               group = name;
+               isSystemUser = true;
+            };
+            groups.${name} = {
+                gid = uid;
+            };
+        };
+
+    allUsers = lib.mapAttrsToList (_: {users,...}: lib.mkMerge (lib.mapAttrsToList mkUser users)) config.naps.services;
+
     defaultVMConf = 
         vmname: _:
         {
@@ -29,6 +43,8 @@ let
                 };
                 environment.systemPackages = systemPackages;
                 networking.hostName = vmname;
+                users = lib.mkMerge (allUsers ++ [(mkUser "haproxy" {service="haproxy"; uid=10000;})]);
+
             };
         };
     defaultContainerConf =
