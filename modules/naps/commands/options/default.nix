@@ -6,15 +6,6 @@ let
     types = lib.types // (import "${flakeRoot}/lib/types" {inherit lib inputs;});
     utils = import "${flakeRoot}/lib" {inherit inputs lib;};
 
-    assets = types.submodule {
-        options = {
-            generate = lib.mkOption {
-                description  = "Generates all the assets of the infrastructure";
-                type = types.path;
-                default = pkgs.writeShellScript "generate-assets.sh" config.naps.assets.outputs.scripts.generate;
-            };
-        };
-    };
     instances = types.submodule {
         options = {
             shutdown = lib.mkOption {
@@ -69,6 +60,17 @@ let
             };
         };
     };
+    infrastructure = types.submodule {
+        options = {
+            generate-assets = lib.mkOption { 
+                description = ''
+                    Generates all the infrastructure assets
+                '';
+                type = types.path;
+                default = pkgs.writeShellScript "generate-assets.sh" config.naps.assets.outputs.scripts.generate;
+            };
+        };
+    };
     subcommands = types.submodule {
         options = {
             /*
@@ -84,6 +86,10 @@ let
             vms = lib.mkOption {
                 description  = "Virtual-Machines administration";
                 type = vms;
+            };
+            infra = lib.mkOption {
+                description = "Subcommands controling the entire infrastructure";
+                type = infrastructure;
             };
 
         };
