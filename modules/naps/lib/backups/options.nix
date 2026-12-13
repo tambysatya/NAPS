@@ -46,8 +46,8 @@ let
     #TODO LDAP links
 in {
 
-options.naps.lib.backup = lib.mkOption {
-    description = "Links providers";
+options.naps.lib.backups = lib.mkOption {
+    description = "Backups backends";
     type = types.attrsOf backupBackend;
     default = {};
 
