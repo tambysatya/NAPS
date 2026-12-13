@@ -12,7 +12,7 @@ let
                     options = {
                         generateArgs = lib.mkOption {
                             description = "Types of the attrset passed to the generator. If set to null, any attrset is valid.";
-                            type = types.raw;
+                            type = types.nullOr types.raw;
                             default = null;
                         };
                         installArgs = lib.mkOption {

@@ -85,41 +85,8 @@ resource = types.submodule {
     };
 };
 
-
-backupBackend = types.submodule {
-    options = {
-        links = lib.mkOption {
-            description = "Requested links. backup_name -> Map Type [Access]";
-            type = types.functionTo (types.attrsOf (types.listOf types.access));
-        };
-        mkSave = lib.mkOption {
-            description = ''
-               Function providing a script to backup a stream from stdio given an arbitrary name representing the backup.  
-               type: backup_name -> Command
-               where Command is a bash script reading stdio and backupping
-            '';
-            type = types.functionTo types.str;
-        };
-        mkRestore = lib.mkOption {
-            description = ''
-               Function providing a script that pushes a stream in stdio containing the specified backup
-               type: backup_name -> Command
-               where Command is a bash script pushing the backup stream into stdio
-            '';
-            type = types.functionTo types.str;
-        };
-        mkClean = lib.mkOption {
-            description = ''
-               Function providing a script that cleans everything related to backup_name
-               type: backup_name -> Command
-            '';
-            type = types.functionTo types.str;
-        };
-    };
-};
-
 /* How to backup a resource: each service should provide a way to backup each data */
-backupScripts = types.submodule { # services may store a function providing a backupmethdo
+backupScripts = types.submodule { # services may store a function providing a backupmethod
     options = {
         backupScript = lib.mkOption {
             description = ''

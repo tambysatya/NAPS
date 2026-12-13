@@ -42,6 +42,9 @@ let
                         Generate a script to backup all the persistent resources given a specific backend
                         Type: backup_name -> backup_backend -> backupScripts
                         where backup_name is any name (usually the instanceUID) 
+
+                        backupBackend: A library describing how to store (extract) a stream from (into) stdio. See naps.lib.backups.options
+                        backupScripts: How to backup (restore) the data of the service. It includes commands that pipes the backup into the functions described in backupBackend. See lib.types.volumes
                     '';
                     type = types.nullOr (types.functionTo (types.functionTo types.backupScripts));
                     default = null;
