@@ -1,6 +1,6 @@
 {lib, inputs,...}:
 let
-types = lib.types // import ./files.nix {inherit lib inputs;} // import ./deployement.nix {inherit lib inputs;};
+types = lib.types // import ./files.nix {inherit lib inputs;} // import ./deployement.nix {inherit lib inputs;} // import ./links.nix {inherit lib inputs;};
 fsType = lib.types.enum ["xfs" "ext4" "ntfs"];
 
 
@@ -85,13 +85,31 @@ resource = types.submodule {
     };
 };
 
+
+backupBackend = types.submodule {
+    options = {
+        links = lib.mkOption {
+            description = "Requested links. backup_name -> Map Type [Access]";
+            type = types.functionTo (types.attrsOf (types.listOf types.access));
+        };
+        script = lib.mkOption {
+            description = ''
+               Function providing a script to backup a stream from stdio given an arbitrary name representing the backup.  
+               type: backup_name -> Command
+               where Command is a bash script reading stdio and backupping
+            '';
+            type = types.functionTo types.str;
+        };
+    };
+};
+
 /* How to backup a resource: each service should provide a way to backup each data */
 backupMethod = types.submodule {
     options = {
         script = lib.mkOption {
             description = ''
-                Given a disk specified by the user, how to backup all the resources
-                backup_disk -> script
+                Given a disk specified by the user and a backend, how to backup all the resources
+                backup_name -> backup_backend -> script
             '';
             type = types.nullOr (types.functionTo types.str);
             default = null;
