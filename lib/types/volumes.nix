@@ -92,7 +92,7 @@ backupBackend = types.submodule {
             description = "Requested links. backup_name -> Map Type [Access]";
             type = types.functionTo (types.attrsOf (types.listOf types.access));
         };
-        script = lib.mkOption {
+        mkSave = lib.mkOption {
             description = ''
                Function providing a script to backup a stream from stdio given an arbitrary name representing the backup.  
                type: backup_name -> Command
@@ -100,20 +100,48 @@ backupBackend = types.submodule {
             '';
             type = types.functionTo types.str;
         };
+        mkRestore = lib.mkOption {
+            description = ''
+               Function providing a script that pushes a stream in stdio containing the specified backup
+               type: backup_name -> Command
+               where Command is a bash script pushing the backup stream into stdio
+            '';
+            type = types.functionTo types.str;
+        };
+        mkClean = lib.mkOption {
+            description = ''
+               Function providing a script that cleans everything related to backup_name
+               type: backup_name -> Command
+            '';
+            type = types.functionTo types.str;
+        };
     };
 };
 
 /* How to backup a resource: each service should provide a way to backup each data */
-backupMethod = types.submodule {
+backupScripts = types.submodule { # services may store a function providing a backupmethdo
     options = {
-        script = lib.mkOption {
+        backupScript = lib.mkOption {
             description = ''
-                Given a disk specified by the user and a backend, how to backup all the resources
-                backup_name -> backup_backend -> script
+                An automatically generated script (usually using a specific backend) to backup the data the service
             '';
-            type = types.nullOr (types.functionTo types.str);
+            type = types.nullOr types.str;
             default = null;
         };
+        restoreScript = lib.mkOption {
+            description = ''
+                An automatically generated script (usually using a specific backend) to restore the data the service
+            '';
+            type = types.nullOr types.str;
+            default = null;
+        }; 
+        cleanScript = lib.mkOption {
+            description = ''
+                An automatically generated script (usually using a specific backend) to clean the backups
+            '';
+            type = types.nullOr types.str;
+            default = null;
+        }; 
     };
 };
 

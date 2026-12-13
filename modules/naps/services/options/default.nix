@@ -7,7 +7,7 @@ let libtypes = lib.types;
 
     checkService =
         srvname: srvconf@{persistent, backups,...}:
-            assert (! (persistent != {} && backups.script == null)) || builtins.trace ("Warning: ${srvname} has persistent resources but does not describe a backup method") true;
+            assert (! (persistent != {} && (backups == null))) || builtins.trace ("Warning: ${srvname} has persistent resources but does not describe a backup function") true;
             srvconf;
 
 in

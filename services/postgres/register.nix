@@ -7,24 +7,53 @@ let
     owner = "postgres";
     reload = ["postgresql.service"];
 
-    backupScript = ''
-        BACKUP_DIR="./backups/$(date +%Y%m%d)"
-        mkdir -p "$BACKUP_DIR"
+    backupScript = 
+        backup_name: # any name (e.g. the service instance)
+        backup_backend@{mkSave, mkRestore, mkClean, ...}: #mkCommand: backup_name -> command
+        let
 
-        # Sauvegarde des rôles et objets globaux
-        pg_dumpall -U postgres --globals-only \
-          > "$BACKUP_DIR/globals.sql"
-
-        # Liste des bases utilisateur
-        databases=$(psql -U postgres -Atc \
-          "SELECT datname FROM pg_database WHERE datistemplate = false")
-
-        # Sauvegarde de chaque base
-        for db in $databases; do
-          pg_dump -U postgres -Fc "$db" \
-            -f "$BACKUP_DIR/$db.dump"
-        done
-    '';
+            dbaccesses = 
+                lib.concatLists 
+                    (lib.mapAttrsToList (insname: {accesses,...}: builtins.attrValues accesses) 
+                    config.naps.links.all.postgres.consumers);
+            globalObjects = "${backup_name}-global";
+            backupDBName = access@{database,...}: "${backup_name}-db-${database}";
+            mkDBBackupScript = 
+                access@{database,...}:
+                ''
+                  pg_dump -U postgres -Fc "${database}" \
+                    > ${mkSave (backupDBName access)}
+                '';
+            mkDBRestoreScript = 
+                access@{database,...}:
+                ''
+                    ${mkRestore (backupDBName access)} | pg_restore -U postgres -d ${database}
+                '';
+            backupScript = 
+                ''
+                    pg_dumpall -U postgres --globals-only \
+                      > ${mkSave globalObjects}
+                    ${lib.concatMapStringsSep "\n"
+                        mkDBBackupScript
+                    dbaccesses}
+                '';
+            restoreScript = 
+                ''
+                    ${mkRestore globalObjects} > psql -U postgres -d postgres
+                    ${lib.concatMapStringsSep "\n"
+                        mkDBRestoreScript
+                    dbaccesses}
+                '';
+            cleanScript = 
+                ''
+                    ${mkClean globalObjects}
+                    ${lib.concatMapStringsSep "\n"
+                        (access: mkClean (backupDBName access))
+                    dbaccesses}
+                '';
+        in {
+            inherit backupScript restoreScript cleanScript;
+        };
 in {
 
 naps.services.postgres = {

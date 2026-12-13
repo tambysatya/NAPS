@@ -38,8 +38,13 @@ let
                     default = {};
                 };
                 backups = lib.mkOption {
-                    description = "Generate a script to backup all the persistent resources";
-                    type = types.backupMethod;
+                    description = ''
+                        Generate a script to backup all the persistent resources given a specific backend
+                        Type: backup_name -> backup_backend -> backupScripts
+                        where backup_name is any name (usually the instanceUID) 
+                    '';
+                    type = types.nullOr (types.functionTo (types.functionTo types.backupScripts));
+                    default = null;
                 };
                 endpoints = lib.mkOption {
                     description = "Various endpoints exposed by the service";
