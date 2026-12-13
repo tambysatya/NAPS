@@ -6,7 +6,7 @@ in
 {
 naps.services.step-renew = {
     path = ./.;
-    links = {"ssl-ca"=[{reload = "step-renew.service";}];};
+    links = {"ssl-ca"=[{reload = ["step-renew.service"];}];};
     configureListen = addr: {}; # no listening service
 };
 }

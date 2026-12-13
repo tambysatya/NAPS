@@ -10,6 +10,7 @@ let
     backupScript = 
         backup_name: # any name (e.g. the service instance)
         backup_backend@{mkSave, mkRestore, mkClean, ...}: #mkCommand: backup_name -> command
+        backup_args: # a black box to transmit to each function of the backend
         let
 
             dbaccesses = 
@@ -22,12 +23,12 @@ let
                 access@{database,...}:
                 ''
                   pg_dump -U postgres -Fc "${database}" \
-                    > ${mkSave (backupDBName access)}
+                    > ${mkSave backup_args (backupDBName access)}
                 '';
             mkDBRestoreScript = 
                 access@{database,...}:
                 ''
-                    ${mkRestore (backupDBName access)} | pg_restore -U postgres -d ${database}
+                    ${mkRestore backup_args (backupDBName access)} | pg_restore -U postgres -d ${database}
                 '';
             backupScript = 
                 ''
@@ -48,7 +49,7 @@ let
                 ''
                     ${mkClean globalObjects}
                     ${lib.concatMapStringsSep "\n"
-                        (access: mkClean (backupDBName access))
+                        (access: mkClean backup_args (backupDBName access))
                     dbaccesses}
                 '';
         in {
