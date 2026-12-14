@@ -56,6 +56,7 @@ let
 in {
 
 naps.lib.migrations.backends.awsS3 = {
+    documentation = "S3 backend reading stdio and outputing everything in a bucket";
     inherit args acceptedSources links; 
     write = awscp;
     read = awscp;

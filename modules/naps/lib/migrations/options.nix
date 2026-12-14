@@ -5,6 +5,11 @@ let
     
     backends = types.submodule {
         options = {
+            documentation = lib.mkOption {
+                description = "documentation of the backend";
+                type = types.str;
+                default = "";
+            };
             args = lib.mkOption { #The retention policy of this backend (only for updates, long-term, the region in case of S3 backend, ...)
                 description = "Type of arguments passed to each function exposed";
                 type = types.nullOr types.raw;
@@ -51,6 +56,11 @@ let
         functionTo (functionTo (functionTo (functionTo str)));
     orchestrator = types.submodule {
         options = {
+            documentation = lib.mkOption {
+                description = "Documentation of the orchestrator";
+                type = types.str;
+                default = "";
+            };
             args = lib.mkOption { 
                 description = "Type of orchestrator_args (passed to each exposed function)";
                 type = types.nullOr types.raw;
