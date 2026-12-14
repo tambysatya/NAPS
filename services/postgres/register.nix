@@ -26,6 +26,10 @@ naps.services.postgres = {
     persistent = {
         "/var/lib/postgresql" = {inherit owner reload;};
     };
+    migration = {
+        orchestrator = "postgres";
+        config = null;
+    };
 };
 
 }

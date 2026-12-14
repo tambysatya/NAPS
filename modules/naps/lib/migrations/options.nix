@@ -11,14 +11,14 @@ let
                 type = types.nullOr types.raw;
                 default = null;
             };
-            acceptedInputs = lib.mkOption {
+            acceptedInput = lib.mkOption {
                 description = ''
                     The type of input sources for the write method, e.g.:
                         stdio: reads a stream directly
                         disks: reads a device (e.g. for snapshots)
                         directory: reads a filesystem directory
                 '';
-                type = types.listOf types.str;
+                type = types.str;
             };
             acceptedOutput = lib.mkOption {
                 description = ''
@@ -27,7 +27,7 @@ let
                         disks: reads a device (e.g. for snapshots)
                         directory: reads a filesystem directory
                 '';
-                type = types.listOf types.str;
+                type = types.str;
             };
             links = lib.mkOption {
                 description = "Requested links. Args -> backup_ref -> Map Type [Access]";
@@ -62,37 +62,37 @@ let
     orchestrator = types.submodule {
         options = {
             args = lib.mkOption { 
-                description = "Type of arguments passed to each function exposed";
+                description = "Type of orchestrator_args (passed to each exposed function)";
                 type = types.nullOr types.raw;
                 default = null;
             };
             acceptedOutput = lib.mkOption {
                 description = ''
-                    The type of output targets generated/consumed by the orchestrator, e.g.:
+                    The type of output target generated/consumed by the orchestrator, e.g.:
                         stdio: reads a stream directly
                         disks: reads a device (e.g. for snapshots)
                         directory: reads a filesystem directory
                 '';
-                type = types.listOf types.str;
+                type = types.str;
             };
 
             mkSave = lib.mkOption {
                 description = ''
-                   type: Args -> backend_args -> backend -> backup_ref -> Command
+                   type: orchestrator_args -> backend_args -> backend -> backup_ref -> Command
                    where Command is a bash script saving everything related to backup_ref
                 '';
                 type = orchestratorCommand;
             };
             mkRestore = lib.mkOption {
                 description = ''
-                   type: Args -> backend_args -> backend -> backup_ref -> Command
+                   type: orchestrator_args -> backend_args -> backend -> backup_ref -> Command
                    where Command is a bash script restoring everything related to backup_ref
                 '';
                 type = orchestratorCommand;
             };
             mkClean = lib.mkOption {
                 description = ''
-                   type: Args -> backend_args -> backend -> backup_ref -> Command
+                   type: orchestrator_args -> backend_args -> backend -> backup_ref -> Command
                    where Command is a bash script removing everything related to backup_ref in the backend
                 '';
                 type = orchestratorCommand;
