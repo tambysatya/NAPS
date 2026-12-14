@@ -102,13 +102,13 @@ let
 
 in {
 
-options.naps.lib.backends = lib.mkOption {
+options.naps.lib.migrations.backends = lib.mkOption {
     description = "Backups backends: procedure that store data.";
     type = types.attrsOf backends;
     default = {};
 };
 
-options.naps.lib.orchestrators = lib.mkOption {
+options.naps.lib.migrations.orchestrators = lib.mkOption {
     description = "Backups orchestrators: procedure that generates and restores the datas stored within a backend.";
     type = types.attrsOf orchestrator;
     default = {};

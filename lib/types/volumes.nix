@@ -85,31 +85,5 @@ resource = types.submodule {
     };
 };
 
-/* How to backup a resource: each service should provide a way to backup each data */
-backupScripts = types.submodule { # services may store a function providing a backupmethod
-    options = {
-        backupScript = lib.mkOption {
-            description = ''
-                An automatically generated script (usually using a specific backend) to backup the data the service
-            '';
-            type = types.nullOr types.str;
-            default = null;
-        };
-        restoreScript = lib.mkOption {
-            description = ''
-                An automatically generated script (usually using a specific backend) to restore the data the service
-            '';
-            type = types.nullOr types.str;
-            default = null;
-        }; 
-        cleanScript = lib.mkOption {
-            description = ''
-                An automatically generated script (usually using a specific backend) to clean the backups
-            '';
-            type = types.nullOr types.str;
-            default = null;
-        }; 
-    };
-};
 
 }

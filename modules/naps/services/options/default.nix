@@ -6,8 +6,8 @@ let libtypes = lib.types;
     types = libtypes // napstypes;
 
     checkService =
-        srvname: srvconf@{persistent, backups,...}:
-            assert (! (persistent != {} && (backups == null))) || builtins.trace ("Warning: ${srvname} has persistent resources but does not describe a backup function") true;
+        srvname: srvconf@{persistent, migration,...}:
+            assert (! (persistent != {} && (migration== null))) || builtins.trace ("Warning: ${srvname} has persistent resources but does not describe a migration orchestrator") true;
             srvconf;
 
 in
