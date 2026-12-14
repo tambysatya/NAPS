@@ -1,7 +1,6 @@
 {flakeRoot, lib, inputs, config, ...}:
 
 let
-    utils = import ../lib {inherit inputs lib flakeRoot;};    
     types = import "${flakeRoot}/lib/types" {inherit lib inputs;};
     
     backends = types.submodule {
@@ -30,27 +29,27 @@ let
                 type = types.str;
             };
             links = lib.mkOption {
-                description = "Requested links. Args -> backup_ref -> Map Type [Access]";
+                description = "Requested links. Args -> instanceUID -> Map Type [Access]";
                 type = types.functionTo (types.functionTo (types.attrsOf (types.listOf types.access)));
             };
             write = lib.mkOption {
                 description = ''
                    Writes the input
-                   type: Args -> backup_ref -> Command
+                   type: Args -> instanceUID -> Command
                 '';
                 type = types.functionTo (types.functionTo types.str);
             };
             read = lib.mkOption {
                 description = ''
                    Function providing a script that pushes a stream in stdio containing the specified backup
-                   type: Args -> backup_ref -> Command
+                   type: Args -> instanceUID -> Command
                 '';
                 type = types.functionTo (types.functionTo types.str);
             };
             clean = lib.mkOption {
                 description = ''
-                   Function providing a script that cleans everything related to backup_ref
-                   type: Args -> backup_ref -> Command
+                   Function providing a script that cleans everything related to instanceUID
+                   type: Args -> instanceUID -> Command
                 '';
                 type = types.functionTo (types.functionTo types.str);
             };
@@ -78,22 +77,22 @@ let
 
             mkSave = lib.mkOption {
                 description = ''
-                   type: orchestrator_args -> backend_args -> backend -> backup_ref -> Command
-                   where Command is a bash script saving everything related to backup_ref
+                   type: orchestrator_args -> backend_args -> backend -> instanceUID -> Command
+                   where Command is a bash script saving everything related to instanceUID
                 '';
                 type = orchestratorCommand;
             };
             mkRestore = lib.mkOption {
                 description = ''
-                   type: orchestrator_args -> backend_args -> backend -> backup_ref -> Command
-                   where Command is a bash script restoring everything related to backup_ref
+                   type: orchestrator_args -> backend_args -> backend -> instanceUID -> Command
+                   where Command is a bash script restoring everything related to instanceUID
                 '';
                 type = orchestratorCommand;
             };
             mkClean = lib.mkOption {
                 description = ''
-                   type: orchestrator_args -> backend_args -> backend -> backup_ref -> Command
-                   where Command is a bash script removing everything related to backup_ref in the backend
+                   type: orchestrator_args -> backend_args -> backend -> instanceUID -> Command
+                   where Command is a bash script removing everything related to instanceUID in the backend
                 '';
                 type = orchestratorCommand;
             };

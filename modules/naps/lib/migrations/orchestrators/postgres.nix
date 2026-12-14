@@ -3,14 +3,10 @@ let
     types = import "${flakeRoot}/lib/types" {inherit inputs lib;};
     orchestrator_args = types.submodule {
         options = {
-            instanceUID = lib.mkOption {
-                description = "postgres service instance unique identifier";
-                type = types.str;
-            };
             databases = lib.mkOption {
                 description = "databases name to be exported";
                 type = types.listOf types.str; #TODO attrsOf instead of list ? To pass specific migration options for each database ?
-                default = null;
+                default = [];
                 apply = lib.unique;
             };
         };
@@ -20,9 +16,10 @@ let
     backupDBName = instanceUID: database: "${instanceUID}-db-${database}"; 
     globalObjectsNames = instanceUID: "${instanceUID}-global";
     mkSave = 
-        orchestrator_args@{instanceUID, databases,...}:
+        orchestrator_args@{databases,...}:
         backend_args:
         backend@{read, write, clean, ...}:
+        instanceUID:
         ''
          pg_dumpall -U postgres --globals-only \
                   > ${write backend_args (globalObjectsNames instanceUID)}
@@ -35,9 +32,10 @@ let
             databases}
         '';
     mkRestore = 
-        orchestrator_args@{instanceUID, databases,...}:
+        orchestrator_args@{databases,...}:
         backend_args:
         backend@{read, write, clean, ...}:
+        instanceUID:
         ''
             ${read backend_args (globalObjectsNames instanceUID)} > psql -U postgres -d postgres
             ${lib.concatMapStringsSep "\n"
@@ -50,9 +48,10 @@ let
                 databases}
         '';
     mkClean = 
-        orchestrator_args@{instanceUID, databases,...}:
+        orchestrator_args@{databases,...}:
         backend_args:
         backend@{read, write, clean, ...}:
+        instanceUID:
 
         ''
             ${clean backend_args (globalObjectsNames instanceUID)}

@@ -6,8 +6,12 @@ let
     hostname = "postgres.${topology.domain}";
     owner = "postgres";
     reload = ["postgresql.service"];
-
-    in {
+    dbAccesses = 
+        lib.concatLists 
+            (lib.mapAttrsToList 
+                (insname: {accesses,...}: builtins.attrValues accesses) 
+                config.naps.links.all.postgres.consumers);
+in {
 
 naps.services.postgres = {
     path = ./.;
@@ -28,7 +32,9 @@ naps.services.postgres = {
     };
     migration = {
         orchestrator = "postgres";
-        config = null;
+        config = {
+            databases = map (access: access.database) dbAccesses;
+        };
     };
 };
 
