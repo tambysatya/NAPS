@@ -109,7 +109,7 @@ options.naps.lib.backends = lib.mkOption {
 };
 
 options.naps.lib.orchestrators = lib.mkOption {
-    description = "Backups orchestrators: procedure that store data.";
+    description = "Backups orchestrators: procedure that generates and restores the datas stored within a backend.";
     type = types.attrsOf orchestrator;
     default = {};
 };
