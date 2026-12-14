@@ -62,7 +62,7 @@ let
 in {
 config.naps.lib.migrations.orchestrators.postgres = {
    args = orchestrator_args;
-   acceptedOutput = "stdio";
+   acceptedOutput = ["stdio"];
    inherit mkSave mkRestore mkClean;
 };
 }

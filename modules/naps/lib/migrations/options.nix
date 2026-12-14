@@ -63,7 +63,7 @@ let
                         disks: reads a device (e.g. for snapshots)
                         directory: reads a filesystem directory
                 '';
-                type = types.str;
+                type = types.listOf types.str;
             };
 
             mkSave = lib.mkOption {
