@@ -1,5 +1,10 @@
 {...}:
 
 {
-    imports = [./assets ./endpoints ./links];
+    imports = [
+        ./assets 
+        ./endpoints 
+        ./links
+        ./migrations
+    ];
 }
