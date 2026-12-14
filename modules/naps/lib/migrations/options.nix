@@ -10,46 +10,37 @@ let
                 type = types.nullOr types.raw;
                 default = null;
             };
-            acceptedInput = lib.mkOption {
+            acceptedSources = lib.mkOption {
                 description = ''
                     The type of input sources for the write method, e.g.:
                         stdio: reads a stream directly
                         disks: reads a device (e.g. for snapshots)
                         directory: reads a filesystem directory
                 '';
-                type = types.str;
-            };
-            acceptedOutput = lib.mkOption {
-                description = ''
-                    The type of output targets for the read method, e.g.:
-                        stdio: reads a stream directly
-                        disks: reads a device (e.g. for snapshots)
-                        directory: reads a filesystem directory
-                '';
-                type = types.str;
+                type = types.listOf types.str;
             };
             links = lib.mkOption {
-                description = "Requested links. Args -> instanceUID -> Map Type [Access]";
+                description = "Requested links. Args -> ServiceUID -> Map Type [Access]";
                 type = types.functionTo (types.functionTo (types.attrsOf (types.listOf types.access)));
             };
             write = lib.mkOption {
                 description = ''
                    Writes the input
-                   type: Args -> instanceUID -> Command
+                   type: Args -> ServiceUID -> backup_ref -> Command
                 '';
                 type = types.functionTo (types.functionTo types.str);
             };
             read = lib.mkOption {
                 description = ''
                    Function providing a script that pushes a stream in stdio containing the specified backup
-                   type: Args -> instanceUID -> Command
+                   type: Args -> ServiceUID -> backup_ref -> Command
                 '';
                 type = types.functionTo (types.functionTo types.str);
             };
             clean = lib.mkOption {
                 description = ''
-                   Function providing a script that cleans everything related to instanceUID
-                   type: Args -> instanceUID -> Command
+                   Function providing a script that cleans everything related to the backup_ref of the serviceUID
+                   type: Args -> ServiceUID -> backup_ref -> Command
                 '';
                 type = types.functionTo (types.functionTo types.str);
             };

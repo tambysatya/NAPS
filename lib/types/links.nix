@@ -16,7 +16,7 @@ rec {
                 description = "List of services depending on this link";
                 type = types.listOf types.str;
                 default = [];
-                apply = x: if x == [] then throw "No service depend on this link." else x;
+                # apply = x: if x == [] then throw "No service depend on this link." else x; #TODO: removed because for backups, there might be assets used by scripts but not by services
             };
         };
         freeformType = types.attrsOf types.raw;

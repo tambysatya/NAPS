@@ -13,7 +13,6 @@ let
     };
 
     #standardisation of names
-    backupDBName = instanceUID: database: "${instanceUID}-db-${database}"; 
     globalObjectsNames = instanceUID: "${instanceUID}-global";
     mkSave = 
         orchestrator_args@{databases,...}:
@@ -22,12 +21,12 @@ let
         instanceUID:
         ''
          pg_dumpall -U postgres --globals-only \
-                  > ${write backend_args (globalObjectsNames instanceUID)}
+                  > ${write backend_args instanceUID (globalObjectsNames instanceUID)}
          ${lib.concatMapStringsSep "\n"
             (database:
             ''
                 pg_dump -U postgres -Fc "${database}" \
-                    | ${write backend_args (backupDBName instanceUID database)}
+                    | ${write backend_args instanceUID database}
             '')
             databases}
         '';
@@ -37,11 +36,11 @@ let
         backend@{read, write, clean, ...}:
         instanceUID:
         ''
-            ${read backend_args (globalObjectsNames instanceUID)} > psql -U postgres -d postgres
+            ${read backend_args instanceUID (globalObjectsNames instanceUID)} > psql -U postgres -d postgres
             ${lib.concatMapStringsSep "\n"
                 (database:
                 ''
-                ${read backend_args (backupDBName instanceUID database)} \
+                ${read backend_args instanceUID  database} \
                     | pg_restore -U postgres -d ${database}
                 '')
 
@@ -56,8 +55,8 @@ let
         ''
             ${clean backend_args (globalObjectsNames instanceUID)}
             ${lib.concatMapStringsSep "\n"
-                (access: clean backend_args (backupDBName access))
-            databases}
+                (database: clean backend_args instanceUID database)
+                databases}
         '';
 
 in {
