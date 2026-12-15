@@ -252,6 +252,8 @@ Migration:
 
 - add a naps.predicate that summarizes characteristics of the network like have_ca, have_hydra, have_postgres,...
 
+BACKUPS:
+- display which backups policy are NOT implemented (e.g. longterm-remote) ?
 
 
 CHECKS:
@@ -275,6 +277,8 @@ SERVICES:
 PROBLEMS:
 - evaluation warning: autoinstall.service is ordered after 'network-online.target' but doesn't depend on it
 
+SECURITY:
+- allow only specific IPs on endpoints providing links (in order to increase the security ?) - drawback: on rebuilds, all the endpoints might be rebuilt since their firewall may change
 
 EXPERIMENTS:
 - check multiple containers running on the same VM

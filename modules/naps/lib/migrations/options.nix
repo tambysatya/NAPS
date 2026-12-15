@@ -49,6 +49,13 @@ let
                 '';
                 type = types.functionTo (types.functionTo types.str);
             };
+            alreadyExistsP = lib.mkOption {
+                description = ''
+                   Function providing a script that checks if the backup_ref of the serviceUID already exists
+                   type: Args -> ServiceUID -> backup_ref -> Command
+                '';
+                type = types.functionTo (types.functionTo types.str);
+            };
         };
     };
     orchestratorCommand = 

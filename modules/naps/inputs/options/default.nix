@@ -9,5 +9,6 @@ in {
         ./links.nix
 
         ./dependencies.nix
+        ./migrations.nix
     ];
 }

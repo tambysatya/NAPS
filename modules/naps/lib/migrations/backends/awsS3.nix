@@ -53,6 +53,14 @@ let
                 --recursive \
                 --endpoint-url https://s3.${config.naps.topology.domain}
         '';
+    awscheckExists = 
+        args: instanceUID: backup_ref:
+        ''
+            ${aws-credentials args instanceUID}
+            ${lib.getExe pkgs.awscli2} s3 ls - \
+                s3://${bucketName instanceUID}/${backup_ref}.bak \
+                --endpoint-url https://s3.${config.naps.topology.domain}
+        '';
 in {
 
 naps.lib.migrations.backends.awsS3 = {
@@ -61,6 +69,7 @@ naps.lib.migrations.backends.awsS3 = {
     write = awscp;
     read = awscp;
     clean = awsrm;
+    alreadyExistsP = awscheckExists;
 };
     
 }
