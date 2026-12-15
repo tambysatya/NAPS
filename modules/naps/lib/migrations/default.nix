@@ -4,5 +4,6 @@
         ./options.nix
         ./backends
         ./orchestrators
+        ./policies
     ];
 }
