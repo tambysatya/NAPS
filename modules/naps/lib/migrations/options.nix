@@ -126,6 +126,57 @@ let
         };
     };
 
+    policyCommand = with types; functionTo (functionTo (functionTo (functionTo (functionTo (functionTo str)))));
+    policy = types.submodule {
+        documentation = lib.mkOption {
+            description = "Documentation of the orchestrator";
+            type = types.str;
+            default = "";
+        };
+        args = lib.mkOption { 
+            description = "Type of orchestrator_args (passed to each exposed function)";
+            type = types.nullOr types.raw;
+            default = null;
+        };
+        mkOnImport = lib.mkOption {
+            description = ''
+                Generates a callback used whenever the orchestrator wants to import datas.
+                Type: PolicyArgs -> BackendArgs -> Backend -> ServiceUID 
+                      -> (data_ref -> import_command -> script).
+                Parenthesis are explicitely added to put emphasis on the curryfication.
+            '';
+            type = policyCommand;
+        };
+        mkOnExport = lib.mkOption {
+            description = ''
+                Generates a callback used whenever the orchestrator wants to export datas.
+                Type: PolicyArgs -> BackendArgs -> Backend -> ServiceUID 
+                      -> (data_ref -> export_command -> script).
+                Parenthesis are explicitely added to put emphasis on the curryfication.
+            '';
+            type = policyCommand;
+        };
+        mkOnClean = lib.mkOption {
+            description = ''
+                Generates a callback used whenever the orchestrator wants to export datas.
+                Type: PolicyArgs -> BackendArgs -> Backend -> ServiceUID 
+                      -> (data_ref -> script).
+                Parenthesis are explicitely added to put emphasis on the curryfication.
+            '';
+            type = policyCommand;
+        };
+        mkNixosModule = lib.mkOption {
+            description = ''
+                A policy can generate a NixosModule that is appended to the configuration
+                of the DeployementEnvironment. This is especially useful for policies 
+                involving reccurents backups, therefore necessitating the creation of
+                some systemd services.
+            '';
+            type = types.deferredModule;
+            default = {};
+        };
+    };
+
 in {
 
 options.naps.lib.migrations.backends = lib.mkOption {
@@ -136,6 +187,12 @@ options.naps.lib.migrations.backends = lib.mkOption {
 
 options.naps.lib.migrations.orchestrators = lib.mkOption {
     description = "Backups orchestrators: procedure that generates and restores the datas stored within a backend.";
+    type = types.attrsOf orchestrator;
+    default = {};
+};
+
+options.naps.lib.migrations.policies = lib.mkOption {
+    description = "Backups policies: procedure handling data retention policies (e.g. rotation between backups)";
     type = types.attrsOf orchestrator;
     default = {};
 };

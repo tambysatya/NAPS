@@ -279,6 +279,7 @@ PROBLEMS:
 
 SECURITY:
 - allow only specific IPs on endpoints providing links (in order to increase the security ?) - drawback: on rebuilds, all the endpoints might be rebuilt since their firewall may change
+- Checks of non-emptyness of the reload list of link accesses have been disabled (because backup scripts may request links, but are not necessarily bound to a systemd service). See lib/types/links.nix. It could be great to re-enable this check
 
 EXPERIMENTS:
 - check multiple containers running on the same VM
