@@ -171,9 +171,10 @@ let
                 of the DeployementEnvironment. This is especially useful for policies 
                 involving reccurents backups, therefore necessitating the creation of
                 some systemd services.
+                Type: PolicyArgs -> NixosModule
             '';
-            type = types.deferredModule;
-            default = {};
+            type = types.functionTo types.deferredModule;
+            default = _: {};
         };
     };
 
