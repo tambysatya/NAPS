@@ -1,0 +1,78 @@
+{flakeRoot, lib, inputs, config, ...}:
+
+let
+    types = import "${flakeRoot}/lib/types" {inherit lib inputs;};
+    
+    backends = types.submodule {
+        options = {
+            documentation = lib.mkOption {
+                description = "documentation of the backend";
+                type = types.str;
+                default = "";
+            };
+            args = lib.mkOption { #The retention policy of this backend (only for updates, long-term, the region in case of S3 backend, ...)
+                description = "Type of arguments passed to each function exposed";
+                type = types.nullOr types.raw;
+                default = null;
+            };
+            acceptedSources = lib.mkOption {
+                description = ''
+                    The type of input sources for the write method, e.g.:
+                        stdio: reads a stream directly
+                        disks: reads a device (e.g. for snapshots)
+                        directory: reads a filesystem directory
+                '';
+                type = types.listOf types.str;
+            };
+            links = lib.mkOption {
+                description = "Requested links. Args -> ServiceUID -> Map Type [Access]";
+                type = types.functionTo (types.functionTo (types.attrsOf (types.listOf types.access)));
+            };
+            write = lib.mkOption {
+                description = ''
+                   Writes the input
+                   type: Args -> ServiceUID -> backup_ref -> Command
+                '';
+                type = types.functionTo (types.functionTo types.str);
+            };
+            read = lib.mkOption {
+                description = ''
+                   Function providing a script that pushes a stream in stdio containing the specified backup
+                   type: Args -> ServiceUID -> backup_ref -> Command
+                '';
+                type = types.functionTo (types.functionTo types.str);
+            };
+            clean = lib.mkOption {
+                description = ''
+                   Function providing a script that cleans everything related to the backup_ref of the serviceUID
+                   type: Args -> ServiceUID -> backup_ref -> Command
+                '';
+                type = types.functionTo (types.functionTo types.str);
+            };
+            alreadyExistsP = lib.mkOption {
+                description = ''
+                   Function providing a script that checks if the backup_ref of the serviceUID already exists
+                   type: Args -> ServiceUID -> backup_ref -> Command
+                '';
+                type = types.functionTo (types.functionTo types.str);
+            };
+
+            mvOrFail = lib.mkOption { 
+                description = '' 
+                   Function providing a script that renames a backup_ref of the serviceUID. If the new backup_ref
+                   exists, an error should be raised
+                   type: Args -> ServiceUID -> backup_ref -> backup_ref -> Command
+
+                '';
+            };
+
+        };
+    };
+in {
+    options.naps.lib.migrations.backends = lib.mkOption {
+        description = "Backups backends: procedure that store data.";
+        type = types.attrsOf backends;
+        default = {};
+    };
+}
+

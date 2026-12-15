@@ -1,7 +1,8 @@
 {...}:
 {
     imports = [
-        ./options.nix
+        ./options
+
         ./backends
         ./orchestrators
         ./policies
