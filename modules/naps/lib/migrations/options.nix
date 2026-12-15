@@ -126,7 +126,8 @@ let
         };
     };
 
-    policyCommand = with types; functionTo (functionTo (functionTo (functionTo (functionTo (functionTo str)))));
+    # PolicyArgs -> BackendArgs -> Backend -> ServiceUID -> BackupRuleName -> (data_ref -> command -> script)
+    policyCommand = with types; functionTo (functionTo (functionTo (functionTo (functionTo (functionTo (functionTo str))))));
     policy = types.submodule {
         documentation = lib.mkOption {
             description = "Documentation of the orchestrator";
@@ -141,7 +142,7 @@ let
         mkOnImport = lib.mkOption {
             description = ''
                 Generates a callback used whenever the orchestrator wants to import datas.
-                Type: PolicyArgs -> BackendArgs -> Backend -> ServiceUID 
+                Type: PolicyArgs -> BackendArgs -> Backend -> ServiceUID -> BackupRuleName
                       -> (data_ref -> import_command -> script).
                 Parenthesis are explicitely added to put emphasis on the curryfication.
             '';
@@ -150,7 +151,7 @@ let
         mkOnExport = lib.mkOption {
             description = ''
                 Generates a callback used whenever the orchestrator wants to export datas.
-                Type: PolicyArgs -> BackendArgs -> Backend -> ServiceUID 
+                Type: PolicyArgs -> BackendArgs -> Backend -> ServiceUID -> BackupRuleName
                       -> (data_ref -> export_command -> script).
                 Parenthesis are explicitely added to put emphasis on the curryfication.
             '';
@@ -159,7 +160,7 @@ let
         mkOnClean = lib.mkOption {
             description = ''
                 Generates a callback used whenever the orchestrator wants to export datas.
-                Type: PolicyArgs -> BackendArgs -> Backend -> ServiceUID 
+                Type: PolicyArgs -> BackendArgs -> Backend -> ServiceUID -> BackupRuleName
                       -> (data_ref -> script).
                 Parenthesis are explicitely added to put emphasis on the curryfication.
             '';
@@ -171,9 +172,9 @@ let
                 of the DeployementEnvironment. This is especially useful for policies 
                 involving reccurents backups, therefore necessitating the creation of
                 some systemd services.
-                Type: PolicyArgs -> NixosModule
+                Type: PolicyArgs -> BackupRuleName -> NixosModule
             '';
-            type = types.functionTo types.deferredModule;
+            type = with types; functionTo (functionTo deferredModule);
             default = _: {};
         };
     };
