@@ -14,56 +14,46 @@ let
 
     #standardisation of names
     globalObjectsNames = instanceUID: "${instanceUID}-global";
-    mkSave = 
-        orchestrator_args@{databases,...}:
-        backend_args:
-        backend@{read, write, clean, ...}:
-        instanceUID:
-        ''
-         pg_dumpall -U postgres --globals-only \
-                  > ${write backend_args instanceUID (globalObjectsNames instanceUID)}
+
+    mkScript = 
+       globalCommand:
+       perdbCommand:
+       orchestratorArgs@{databases,...}:
+       instanceUID:
+       callback: # data_ref -> restore_command -> script
+       ''
+         ${callback (globalObjectsNames instanceUID) globalCommand}
          ${lib.concatMapStringsSep "\n"
             (database:
-            ''
-                pg_dump -U postgres -Fc "${database}" \
-                    | ${write backend_args instanceUID database}
-            '')
+             callback database (perdbCommand database))
             databases}
-        '';
-    mkRestore = 
-        orchestrator_args@{databases,...}:
-        backend_args:
-        backend@{read, write, clean, ...}:
-        instanceUID:
-        ''
-            ${read backend_args instanceUID (globalObjectsNames instanceUID)} > psql -U postgres -d postgres
-            ${lib.concatMapStringsSep "\n"
-                (database:
-                ''
-                ${read backend_args instanceUID  database} \
-                    | pg_restore -U postgres -d ${database}
-                '')
-
-                databases}
-        '';
+       '';
+    mkExport = 
+        mkScript 
+            "pg_dumpall -U postgres --global-only"
+            (database: "pg_dump -U postgres -Fc ${database}");
+    mkImport = 
+        mkScript 
+            "psql -U postgres -d postgres"
+            (database: "pg_restore -U postgres -d ${database}");
     mkClean = 
-        orchestrator_args@{databases,...}:
-        backend_args:
-        backend@{read, write, clean, ...}:
-        instanceUID:
-
-        ''
-            ${clean backend_args (globalObjectsNames instanceUID)}
-            ${lib.concatMapStringsSep "\n"
-                (database: clean backend_args instanceUID database)
-                databases}
-        '';
+       orchestratorArgs@{databases,...}:
+       instanceUID:
+       callback: # data_ref -> script
+       ''
+         ${callback (globalObjectsNames instanceUID)}
+         ${lib.concatMapStringsSep "\n"
+            (database:
+             callback database)
+            databases}
+       '';
+ 
 
 in {
 config.naps.lib.migrations.orchestrators.postgres = {
    documentation = "Orchestrator generating and restoring stdio flux using pg_dump and pg_restore. Outputs the global objects as well";
    args = orchestrator_args;
    acceptedOutput = ["stdio"];
-   inherit mkSave mkRestore mkClean;
+   inherit mkExport mkImport mkClean;
 };
 }

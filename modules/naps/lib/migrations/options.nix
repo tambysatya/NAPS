@@ -101,24 +101,25 @@ let
                 type = types.listOf types.str;
             };
 
-            mkSave = lib.mkOption {
+            mkImport = lib.mkOption {
                 description = ''
-                   type: OrchestratorArgs -> ServiceUID -> (data_ref -> save_command -> script) -> script
-                   where save_command is a bash script saving everything related to the data_ref
+                   type: OrchestratorArgs -> ServiceUID -> (data_ref -> import_command -> script) -> script
+                   where import_command is a bash script saving everything related to the data_ref
                 '';
                 type = orchestratorCommand;
             };
-            mkRestore = lib.mkOption {
+            mkExport = lib.mkOption {
                 description = ''
-                   type: OrchestratorArgs -> ServiceUID -> (data_ref -> restore_command -> script) -> script
-                   where restore_command is a bash script restoring everything related to the data_ref
+                   type: OrchestratorArgs -> ServiceUID -> (data_ref -> export_command -> script) -> script
+                   where export_command is a bash script restoring everything related to the data_ref
                 '';
                 type = orchestratorCommand;
             };
             mkClean = lib.mkOption {
                 description = ''
-                   type: OrchestratorArgs -> ServiceUID -> (data_ref -> clean_command -> script) -> script
-                   where clean_command is a bash script cleaning everything related to the data_ref
+                   type: OrchestratorArgs -> ServiceUID -> (data_ref -> script) -> script
+                   Note that there is no "cleanç_command" passed as an argument since this operation
+                   should concern the backend only
                 '';
                 type = orchestratorCommand;
             };
