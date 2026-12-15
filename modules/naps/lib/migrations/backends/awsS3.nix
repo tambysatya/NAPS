@@ -66,7 +66,7 @@ let
                     exit 1
                 fi
             else
-                echo "Error awsCheckExists: cannot check destination: ${output}" >&2
+                echo "Error awsCheckExists: cannot check destination: $output" >&2
                 exit 1
             fi
         '';
@@ -88,7 +88,8 @@ naps.lib.migrations.backends.awsS3 = {
     write = awscp;
     read = awscp;
     clean = awsrm;
-    alreadyExistsP = awscheckExists;
+    alreadyExistsP = awsCheckExists;
+    mvOrFail = awsmv;
 };
     
 }
