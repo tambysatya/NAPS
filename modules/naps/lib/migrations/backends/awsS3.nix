@@ -41,7 +41,7 @@ let
         ''
             ${aws-credentials args instanceUID}
             ${lib.getExe pkgs.awscli2} s3 cp - \
-                s3://${bucketName instanceUID}/${backup_id}.bak \
+                s3://${bucketName instanceUID}/${backup_id} \
                 --endpoint-url https://s3.${config.naps.topology.domain}
         '';
     awsrm =
@@ -49,7 +49,7 @@ let
         ''
             ${aws-credentials args instanceUID}
             ${lib.getExe pkgs.awscli2} s3 rm \
-                s3://${bucketName instanceUID}/${backup_id}.bak \
+                s3://${bucketName instanceUID}/${backup_id} \
                 --recursive \
                 --endpoint-url https://s3.${config.naps.topology.domain}
         '';
@@ -58,7 +58,7 @@ let
         ''
             ${aws-credentials args instanceUID}
             if output=$(${lib.getExe pkgs.awscli2} s3 ls \
-                            s3://${bucketName instanceUID}/${backup_id}.bak \
+                            s3://${bucketName instanceUID}/${backup_id} \
                             --endpoint-url https://s3.${config.naps.topology.domain} 2>&1); then 
             
                 if [[ -n "$output" ]]; then
@@ -75,8 +75,8 @@ let
         ''
             ${awsCheckExists args instanceUID new_backup_id}
             ${lib.getExe pkgs.awscli2} s3 mv \
-                s3://${bucketName instanceUID}/${old_backup_id}.bak \
-                s3://${bucketName instanceUID}/${new_backup_id}.bak \
+                s3://${bucketName instanceUID}/${old_backup_id} \
+                s3://${bucketName instanceUID}/${new_backup_id} \
                 --endpoint-url https://s3.${config.naps.topology.domain}
         '';
 
