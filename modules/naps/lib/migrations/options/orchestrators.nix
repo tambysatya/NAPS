@@ -12,7 +12,7 @@ let
     types = import "${flakeRoot}/lib/types" {inherit lib inputs;};
     orchestratorCommand = 
         with types; 
-        functionTo (functionTo (functionTo str));
+        functionTo (functionTo (functionTo path));
     orchestrator = types.submodule {
         options = {
             documentation = lib.mkOption {

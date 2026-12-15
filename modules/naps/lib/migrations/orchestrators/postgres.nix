@@ -16,11 +16,13 @@ let
     globalObjectsNames = instanceUID: "${instanceUID}-global";
 
     mkScript = 
+       scriptName:
        globalCommand:
        perdbCommand:
        orchestratorArgs@{databases,...}:
        instanceUID:
        callback: # data_ref -> restore_command -> script
+       pkgs.writeShellScriptBin scriptName
        ''
          ${callback (globalObjectsNames instanceUID) globalCommand}
          ${lib.concatMapStringsSep "\n"
@@ -29,17 +31,20 @@ let
             databases}
        '';
     mkExport = 
-        mkScript 
+        mkScript     
+            "postgres-backup-export"
             "pg_dumpall -U postgres --global-only"
             (database: "pg_dump -U postgres -Fc ${database}");
     mkImport = 
         mkScript 
+            "postgres-backup-import"
             "psql -U postgres -d postgres"
             (database: "pg_restore -U postgres -d ${database}");
     mkClean = 
        orchestratorArgs@{databases,...}:
        instanceUID:
        callback: # data_ref -> script
+       pkgs.writeShellScriptBin "postgres-backup-clean"
        ''
          ${callback (globalObjectsNames instanceUID)}
          ${lib.concatMapStringsSep "\n"

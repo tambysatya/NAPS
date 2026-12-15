@@ -3,6 +3,11 @@
 let
     types = import "${flakeRoot}/lib/types" {inherit lib inputs;};
     
+    description = ''
+        A backend proposes a list of functions that write/read
+        data from/to a given backup. The input (in case of write)
+        or output (in case of reading) goes to stdio/stdout.
+    '';
     backends = types.submodule {
         options = {
             documentation = lib.mkOption {
@@ -10,67 +15,52 @@ let
                 type = types.str;
                 default = "";
             };
-            args = lib.mkOption { #The retention policy of this backend (only for updates, long-term, the region in case of S3 backend, ...)
+            args = lib.mkOption { 
                 description = "Type of arguments passed to each function exposed";
                 type = types.nullOr types.raw;
                 default = null;
             };
-            acceptedSources = lib.mkOption {
-                description = ''
-                    The type of input sources for the write method, e.g.:
-                        stdio: reads a stream directly
-                        disks: reads a device (e.g. for snapshots)
-                        directory: reads a filesystem directory
-                '';
-                type = types.listOf types.str;
-            };
             links = lib.mkOption {
-                description = "Requested links. Args -> ServiceUID -> Map Type [Access]";
-                type = types.functionTo (types.functionTo (types.attrsOf (types.listOf types.access)));
+                description = "Requested links. Args -> ServiceUID -> RuleName -> Map Type [Access]";
+                type = with types; functionTo (functionTo (functionTo (attrsOf (listOf access))));
+                default = args: instanceuid: [];
             };
             write = lib.mkOption {
                 description = ''
                    Writes the input
-                   type: Args -> ServiceUID -> backup_ref -> Command
+                   type: Args -> ServiceUID -> RuleName -> backup_ref -> Command
                 '';
-                type = types.functionTo (types.functionTo types.str);
+                type = with types; functionTo (functionTo (functionTo (functionTo path)));
             };
             read = lib.mkOption {
                 description = ''
                    Function providing a script that pushes a stream in stdio containing the specified backup
-                   type: Args -> ServiceUID -> backup_ref -> Command
+                   type: Args -> ServiceUID -> RuleName -> backup_ref -> Command
                 '';
-                type = types.functionTo (types.functionTo types.str);
+                type = with types; functionTo (functionTo (functionTo (functionTo path)));
             };
-            clean = lib.mkOption {
+            applyRetentionPolicy= lib.mkOption {
                 description = ''
-                   Function providing a script that cleans everything related to the backup_ref of the serviceUID
-                   type: Args -> ServiceUID -> backup_ref -> Command
+                   Function providing a script that applies the retention policy, specified in the args of the backend.
+                   Typically, this can be "everything" (after an update for instance) or only the n last data
+                   type: Args -> ServiceUID -> RuleName -> backup_ref -> Command
                 '';
-                type = types.functionTo (types.functionTo types.str);
+                type = types.functionTo (types.functionTo (types.functionTo types.path));
             };
-            alreadyExistsP = lib.mkOption {
+            checkNotExistsP = lib.mkOption {
                 description = ''
                    Function providing a script that checks if the backup_ref of the serviceUID already exists
-                   type: Args -> ServiceUID -> backup_ref -> Command
+                   type: Args -> ServiceUID -> RuleName -> backup_ref -> Command
+                   return: true if the backup does not exists
                 '';
-                type = types.functionTo (types.functionTo types.str);
-            };
-
-            mvOrFail = lib.mkOption { 
-                description = '' 
-                   Function providing a script that renames a backup_ref of the serviceUID. If the new backup_ref
-                   exists, an error should be raised
-                   type: Args -> ServiceUID -> backup_ref -> backup_ref -> Command
-
-                '';
+                type = types.functionTo (types.functionTo (types.functionTo types.path));
             };
 
         };
     };
 in {
     options.naps.lib.migrations.backends = lib.mkOption {
-        description = "Backups backends: procedure that store data.";
+        inherit description;
         type = types.attrsOf backends;
         default = {};
     };

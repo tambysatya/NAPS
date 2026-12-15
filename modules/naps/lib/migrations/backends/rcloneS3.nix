@@ -1,0 +1,119 @@
+{flakeRoot, inputs, config, lib, pkgs,...}:
+let
+    types = import "${flakeRoot}/lib/types" {inherit inputs lib;};
+    utils = import "${flakeRoot}/lib" {inherit inputs lib;};
+
+    # naming standardisation:
+    bucketName = instanceUID: ruleName: "backups-${instanceUID}-${ruleName}";
+    mkAccess = instanceUID: ruleName: {bucket = bucketName instanceUID ruleName; owner="root"; reload = [];}; #TODO empty reload
+
+    header = 
+        instanceUID: ruleName:
+        let access = mkAccess instanceUID ruleName;
+        in ''
+              export RCLONE_CONFIG_GARAGE_TYPE=s3
+              export RCLONE_CONFIG_GARAGE_PROVIDER=Other
+              export RCLONE_CONFIG_GARAGE_ENDPOINT="s3.${config.naps.topology.domain}"
+              export RCLONE_CONFIG_GARAGE_ACCESS_KEY_ID="${builtins.readFile "${utils.paths.git}/${utils.s3_key_id access}"}"
+              export RCLONE_CONFIG_GARAGE_SECRET_ACCESS_KEY=$(cat /var/lib/secrets/${utils.s3_key access})
+              export RCLONE_CONFIG_GARAGE_REGION=garage
+              export RCLONE_CONFIG_GARAGE_ENV_AUTH=false
+        '';
+
+    retentionPolicy = types.submodule {
+        options = {
+            keep = lib.mkOption {
+                description = "How many backups to be kept";
+                type = types.int;
+                default = 1;
+            };
+        };
+    };
+    args = types.submodule {
+        options = {
+            region = lib.mkOption {
+                description = "In which region the bucket should be created";
+                type = types.str;
+                default = "garage";
+            };
+        };
+    };
+    links = args@{region,...}: instanceUID: ruleName: {s3 = [(mkAccess instanceUID ruleName)];};
+
+
+    read = 
+        args: instanceUID: ruleName: backup_ref:
+        pkgs.writeShellScriptBin "rcloneS3-read" 
+            ''
+                ${header instanceUID ruleName}
+                ${lib.getExe pkgs.rclone} cat "garage:${bucketName instanceUID ruleName}/${backup_ref}"
+            '';
+
+    write = 
+        args: instanceUID: ruleName: backup_ref:
+        pkgs.writeShellScriptBin "rcloneS3-write" 
+            ''
+                ${header instanceUID ruleName}
+                ${lib.getExe pkgs.rclone} rcat "garage:${bucketName instanceUID ruleName}/${backup_ref}"
+            '';
+    keepLast = 
+    n: instanceUID: ruleName: backup_ref: #TODO check
+        pkgs.writeShellScriptBin "rcloneS3-keep-last" 
+        ''
+            set -euo pipefail
+
+            ${lib.getExe pkgs.rclone} lsf \
+              "garage:${bucketName instanceUID ruleName}/" \
+              --files-only \
+              --format "tp" \
+            | sort -t';' -k1,1r \
+            | tail -n "+$(( ${builtins.toString n} + 1 ))" \
+            | cut -d';' -f2 \
+            | while IFS= read -r file; do
+                ${lib.getExe pkgs.rclone} deletefile \
+                  "garage:${bucketName instanceUID ruleName}/$file"
+              done
+          '';
+
+    rm = 
+        args: instanceUID: ruleName: backup_ref:
+        pkgs.writeShellScriptBin "rcloneS3-check" 
+            ''
+                ${lib.getExe pkgs.rclone} deletefile "garage:${bucketName instanceUID ruleName}/${backup_ref}"
+            '';
+
+
+    checkNotExistsP = 
+        args: instanceUID: ruleName: backup_ref:
+        pkgs.writeShellScriptBin "rcloneS3-check" 
+            ''
+            if error=$(
+                ${lib.getExe pkgs.awscli2} s3api head-object \
+                    --bucket "${bucketName instanceUID ruleName}" \
+                    --key "${backup_ref}" \
+                    --endpoint-url "https://s3.${config.naps.topology.doman}" \
+                    --region garage \
+                    --cli-error-format json \
+                    >/dev/null 2>&1
+            ); then
+                echo "Backup exists"
+            else
+                code=$(${lib.getExe pkgs.jq} -r '.Code // empty' <<< "$error")
+
+                case "$code" in
+                    404|NoSuchKey)
+                        echo "Backup absent"
+                        ;;
+                    *)
+                        echo "Unable to check backup: $error" >&2
+                        exit 1
+                        ;;
+                esac
+            fi
+            '';
+in {
+
+}
+
+
+
