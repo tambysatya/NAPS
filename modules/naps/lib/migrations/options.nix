@@ -56,6 +56,16 @@ let
                 '';
                 type = types.functionTo (types.functionTo types.str);
             };
+
+            mvOrFail = lib.mkOption { 
+                description = '' 
+                   Function providing a script that renames a backup_ref of the serviceUID. If the new backup_ref
+                   exists, an error should be raised
+                   type: Args -> ServiceUID -> backup_ref -> backup_ref -> Command
+
+                '';
+            };
+
         };
     };
     orchestratorCommand = 
