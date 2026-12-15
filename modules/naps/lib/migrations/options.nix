@@ -68,9 +68,17 @@ let
 
         };
     };
+
+    /* Orchestrators provide a iterator-like that call a function on each logical 
+       data, passing as an arguments both of the data identifier and a script to 
+       extract/restore these data from the service.
+       This callback is supposed to be generated according the selected policy and
+       backend
+       Type: OrchestratorArgs -> ServiceUID -> (data_ref -> save/restore script -> script) -> script
+    */
     orchestratorCommand = 
-        with types;
-        functionTo (functionTo (functionTo (functionTo str)));
+        with types; 
+        functionTo (functionTo (functionTo str));
     orchestrator = types.submodule {
         options = {
             documentation = lib.mkOption {
@@ -95,22 +103,22 @@ let
 
             mkSave = lib.mkOption {
                 description = ''
-                   type: orchestrator_args -> backend_args -> backend -> instanceUID -> Command
-                   where Command is a bash script saving everything related to instanceUID
+                   type: OrchestratorArgs -> ServiceUID -> (data_ref -> save_command -> script) -> script
+                   where save_command is a bash script saving everything related to the data_ref
                 '';
                 type = orchestratorCommand;
             };
             mkRestore = lib.mkOption {
                 description = ''
-                   type: orchestrator_args -> backend_args -> backend -> instanceUID -> Command
-                   where Command is a bash script restoring everything related to instanceUID
+                   type: OrchestratorArgs -> ServiceUID -> (data_ref -> restore_command -> script) -> script
+                   where restore_command is a bash script restoring everything related to the data_ref
                 '';
                 type = orchestratorCommand;
             };
             mkClean = lib.mkOption {
                 description = ''
-                   type: orchestrator_args -> backend_args -> backend -> instanceUID -> Command
-                   where Command is a bash script removing everything related to instanceUID in the backend
+                   type: OrchestratorArgs -> ServiceUID -> (data_ref -> clean_command -> script) -> script
+                   where clean_command is a bash script cleaning everything related to the data_ref
                 '';
                 type = orchestratorCommand;
             };
