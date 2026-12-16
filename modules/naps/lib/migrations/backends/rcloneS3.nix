@@ -7,6 +7,7 @@ let
     bucketName = instanceUID: ruleName: "backups-${instanceUID}-${ruleName}";
     mkAccess = instanceUID: ruleName: {bucket = bucketName instanceUID ruleName; owner="root"; reload = [];}; #TODO empty reload
 
+    
     header = 
         instanceUID: ruleName:
         let access = mkAccess instanceUID ruleName;
@@ -35,6 +36,10 @@ let
                 description = "In which region the bucket should be created";
                 type = types.str;
                 default = "garage";
+            };
+            retention = lib.mkOption {
+                description = "The retention policy";
+                type = retentionPolicy;
             };
         };
     };
@@ -111,8 +116,17 @@ let
                 esac
             fi
             '';
+    applyRetentionPolicy = 
+        args: instanceUID: ruleName: backupRef:
+        pkgs.writeShellScriptBin "rcloneS3-apply-retention"
+        ''
+            echo "Warning: applyRetentionPolicy: not implemented
+        '';
 in {
-
+naps.lib.migrations.backends.s3 = {
+    documentation = "Store the persistent files in a s3 bucket";
+    inherit args read write links applyRetentionPolicy checkNotExistsP;
+};
 }
 
 

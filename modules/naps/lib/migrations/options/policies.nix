@@ -1,5 +1,6 @@
 {flakeRoot, lib, inputs, config, ...}:
 
+
 let
     types = import "${flakeRoot}/lib/types" {inherit lib inputs;};
 
@@ -58,7 +59,10 @@ let
 
 in {
 options.naps.lib.migrations.policies = lib.mkOption {
-    description = "Backups policies: procedure handling data retention policies (e.g. rotation between backups)";
+    description = ''
+        Backups policies: procedure handling when the backups are triggered (e.g. rotation between backups)
+        Should not be confused with "Retention Policy" which is a parameter of the backend
+    '';
     type = types.attrsOf policy;
     default = {};
 };
