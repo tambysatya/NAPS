@@ -44,7 +44,7 @@
                         config = {
                             region = "garage";
                             retention = {
-                                keep-last = 0; # erase the snapshot after a successful update
+                                keep = 0; # erase the snapshot after a successful update
                             };
                         };
                     };
