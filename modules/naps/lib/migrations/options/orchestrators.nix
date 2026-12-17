@@ -1,4 +1,4 @@
-{flakeRoot, lib, inputs, config, ...}:
+{flakeRoot, lib, inputs, config, pkgs, ...}:
 
     /* Orchestrators provide a iterator-like that call a function on each logical 
        data, passing as an arguments both of the data identifier and a script to 
@@ -56,6 +56,23 @@ let
                    should concern the backend only
                 '';
                 type = orchestratorCommand;
+            };
+
+            prepare = lib.mkOption {
+                description = ''
+                    type: OrchestratorArgs -> ServiceUID -> script
+                    What to do before any backup (e.g. shutdown the service, enable maintenance mode,...)
+                '';
+                type = with types; functionTo (functionTo path);
+                default = args: instanceUID: pkgs.writeShellScriptBin "default-prepare.sh" "";
+            };
+            finalize = lib.mkOption {
+                description = ''
+                    type: OrchestratorArgs -> ServiceUID -> script
+                    What to do after any backup (e.g. restart the service, disable maintenance mode,...)
+                '';
+                type = with types; functionTo (functionTo path);
+                default = args: instanceUID: pkgs.writeShellScriptBin "default-finalize.sh" "";
             };
         };
     };

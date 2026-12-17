@@ -54,19 +54,6 @@ let
                         functions to store the data provided by different standardized sources.
                         However, it does not depend of as specific service.
                     '';
-            policy = 
-                mkFunction "policy"
-                    ''
-                        The policy of a backup describes in which scenarii the pipeline is triggered and 
-                        a generic strategy of data retention. For instance, the "snapshot-on-update" is
-                        only triggered before an update in order to be able to rollback the data in case
-                        of failure. If the update is successful, the snapshot is destroyed. In the other
-                        hand, a longterm update preserves (potentially multiple) snapshots taken at 
-                        different instants, and rotates them in order to provide longterm robustness.
-                        Therefore, "on-update" snapshosts may require fast disks but a small allocation 
-                        while "long-term" snapshots can rely on very slow disks (e.g. LTOs) but require
-                        a large capacity.
-                    '';
         };
     };
 
