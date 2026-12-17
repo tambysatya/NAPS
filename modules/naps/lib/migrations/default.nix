@@ -5,6 +5,5 @@
 
         ./backends
         ./orchestrators
-        ./policies
     ];
 }
