@@ -6,5 +6,7 @@
         ./endpoints 
         ./links
         ./migrations
+
+        ./tags
     ];
 }
