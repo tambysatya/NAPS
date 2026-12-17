@@ -47,25 +47,27 @@ let
 
 
     read = 
-        args: instanceUID: ruleName: backup_ref:
-        pkgs.writeShellScriptBin "rcloneS3-read" 
+        args: instanceUID: ruleName: relative_filepath:
+        pkgs.writeShellScriptBin "s3-read" 
             ''
                 ${header instanceUID ruleName}
-                ${lib.getExe pkgs.rclone} cat "garage:${bucketName instanceUID ruleName}/${backup_ref}"
+                ${lib.getExe pkgs.rclone} cat "garage:${bucketName instanceUID ruleName}/${relative_filepath}"
             '';
 
     write = 
-        args: instanceUID: ruleName: backup_ref:
-        pkgs.writeShellScriptBin "rcloneS3-write" 
+        args: instanceUID: ruleName: relative_filepath:
+        pkgs.writeShellScriptBin "s3-write" 
             ''
                 ${header instanceUID ruleName}
-                ${lib.getExe pkgs.rclone} rcat "garage:${bucketName instanceUID ruleName}/${backup_ref}"
+                ${lib.getExe pkgs.rclone} rcat "garage:${bucketName instanceUID ruleName}/${relative_filepath}"
             '';
     keepLast = 
-    n: instanceUID: ruleName: backup_ref: #TODO check
-        pkgs.writeShellScriptBin "rcloneS3-keep-last" 
+    n: instanceUID: ruleName: relative_filepath: #TODO check
+        pkgs.writeShellScriptBin "s3-keep-last" 
         ''
             set -euo pipefail
+
+            ${header instanceUID ruleName}
 
             ${lib.getExe pkgs.rclone} lsf \
               "garage:${bucketName instanceUID ruleName}/" \
@@ -79,23 +81,30 @@ let
                   "garage:${bucketName instanceUID ruleName}/$file"
               done
           '';
-
-    rm = 
-        args: instanceUID: ruleName: backup_ref:
-        pkgs.writeShellScriptBin "rcloneS3-check" 
+    ls = 
+        args: instanceUID: ruleName: directory:
+        pkgs.writeShellScriptBin "s3-ls"
             ''
-                ${lib.getExe pkgs.rclone} deletefile "garage:${bucketName instanceUID ruleName}/${backup_ref}"
+                ${lib.getExe pkgs.rclone} lsf garage:${bucketName instanceUID ruleName}/${directory}
+            '';
+    rm = 
+        args: instanceUID: ruleName: relative_filepath:
+        pkgs.writeShellScriptBin "s3-check" 
+            ''
+                ${header instanceUID ruleName}
+                ${lib.getExe pkgs.rclone} deletefile "garage:${bucketName instanceUID ruleName}/${relative_filepath}"
             '';
 
 
     checkNotExistsP = 
-        args: instanceUID: ruleName: backup_ref:
-        pkgs.writeShellScriptBin "rcloneS3-check" 
+        args: instanceUID: ruleName: relative_filepath:
+        pkgs.writeShellScriptBin "s3-check" 
             ''
+            ${header instanceUID ruleName}
             if error=$(
                 ${lib.getExe pkgs.awscli2} s3api head-object \
                     --bucket "${bucketName instanceUID ruleName}" \
-                    --key "${backup_ref}" \
+                    --key "${relative_filepath}" \
                     --endpoint-url "https://s3.${config.naps.topology.doman}" \
                     --region garage \
                     --cli-error-format json \
@@ -118,14 +127,14 @@ let
             '';
     applyRetentionPolicy = 
         args: instanceUID: ruleName: backupRef:
-        pkgs.writeShellScriptBin "rcloneS3-apply-retention"
+        pkgs.writeShellScriptBin "s3-apply-retention"
         ''
             echo "Warning: applyRetentionPolicy: not implemented
         '';
 in {
 naps.lib.migrations.backends.s3 = {
     documentation = "Store the persistent files in a s3 bucket";
-    inherit args read write links applyRetentionPolicy checkNotExistsP;
+    inherit args read write ls links applyRetentionPolicy checkNotExistsP;
 };
 }
 

@@ -1,0 +1,26 @@
+{lib, inputs, ...}:
+
+let
+
+    types = lib.types;
+
+    migrationScripts = types.submodule {
+        options = {
+            export = lib.mkOption {
+                description = "Exports the data to the backend";
+                type = types.path;
+            };
+            import = lib.mkOption {
+                description = "Imports data from a backend";
+                type = types.functionTo types.path; #TODO should allow the user to specific which backup to import
+            };
+            applyRetentionPolicy = lib.mkOption {
+                description = "Purges the backend according to the retention rule";
+                type = types.path;
+            };
+        };
+    };
+
+in {
+
+}

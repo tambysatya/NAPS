@@ -22,6 +22,8 @@ in {
 
              ./dependencies # dependencies between service instances
 
+             ./migrations # scripts to migrates data from each service/VM to various backends
+
 
             
              ./outputs
