@@ -28,37 +28,32 @@ let
             write = lib.mkOption {
                 description = ''
                    Writes the input
-                   type: Args -> ServiceUID -> RuleName -> backup_ref -> Command
+                   type: Args -> ServiceUID -> RuleName -> Command
+                   The command takes as a first argument the target name of the backup
                 '';
-                type = with types; functionTo (functionTo (functionTo (functionTo path)));
+                type = with types; functionTo (functionTo (functionTo path));
             };
             read = lib.mkOption {
                 description = ''
                    Function providing a script that pushes a stream in stdio containing the specified backup
                    type: Args -> ServiceUID -> RuleName -> backup_ref -> Command
+
+                   The command takes as a first argument the target name of the backup
                 '';
-                type = with types; functionTo (functionTo (functionTo (functionTo path)));
+                type = with types; functionTo (functionTo (functionTo path));
             };
             ls = lib.mkOption {
                 description = ''
                     Function providing a script that lists all the backups concerning the backup_ref
                     type: Args -> ServiceUID -> RuleName -> backup_ref -> Command
                 '';
-                type = with types; functionTo (functionTo (functionTo (functionTo path)));
+                type = with types; functionTo (functionTo (functionTo path));
             };
             applyRetentionPolicy= lib.mkOption {
                 description = ''
                    Function providing a script that applies the retention policy, specified in the args of the backend.
                    Typically, this can be "everything" (after an update for instance) or only the n last data
                    type: Args -> ServiceUID -> RuleName -> backup_ref -> Command
-                '';
-                type = types.functionTo (types.functionTo (types.functionTo types.path));
-            };
-            checkNotExistsP = lib.mkOption {
-                description = ''
-                   Function providing a script that checks if the backup_ref of the serviceUID already exists
-                   type: Args -> ServiceUID -> RuleName -> backup_ref -> Command
-                   return: true if the backup does not exists
                 '';
                 type = types.functionTo (types.functionTo (types.functionTo types.path));
             };

@@ -11,8 +11,11 @@ let
                 type = types.path;
             };
             import = lib.mkOption {
-                description = "Imports data from a backend";
-                type = types.functionTo types.path; #TODO should allow the user to specific which backup to import
+                description = ''
+                    Imports data from a backend
+                    This command takes the name of the backup as an argument
+                '';
+                type = types.path; 
             };
             list = lib.mkOption {
                 description = "Lists all the backups of this rule";
