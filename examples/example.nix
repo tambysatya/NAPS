@@ -1,5 +1,17 @@
 {location, ...}:
-{
+let
+    backup-tags = {
+        on-update = {
+            name = "s3";
+            config = {
+                region = "garage";
+                retention = {
+                    keep = 0; # erase the snapshot after a successful update
+                };
+            };
+        };
+    };
+in {
   #imports = [inputs.small-lab.nixosModules.naps];
   config.naps.topology = {
 /*
@@ -24,7 +36,10 @@
         "stepca-main".is = "step-ca";
         "ldap-main".is = "openldap";
         "s3-main".is = "garage";
-        "pg-main".is = "postgres";
+        "pg-main" = {
+            is = "postgres";
+            tags.backups = backup-tags;
+        };
         "hydra-main".is = "hydra";
         "log-main".is = "journald-remote";
         "nc-bkup".is = "nextcloud";
@@ -37,19 +52,7 @@
                     settings.trusted_proxies = [naps.topology.gateway];
                 };
             };
-            tags = {
-                backups = {
-                    on-update = {
-                        name = "s3";
-                        config = {
-                            region = "garage";
-                            retention = {
-                                keep = 0; # erase the snapshot after a successful update
-                            };
-                        };
-                    };
-                };
-            };
+
         };
     };
     defaultServices = {

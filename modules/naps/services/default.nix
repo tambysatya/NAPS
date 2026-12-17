@@ -56,6 +56,18 @@ let
 
 
 
+    backupTagsProcessors= 
+        insname: ins@{tags,...}: srvuid: migration:
+        let
+            processBackupTag =
+                ruleName: backend@{name, config}: 
+                {
+                    ${insname}.${ruleName} = {
+                        orchestrator = {name = migration.orchestrator; config = migration.config;};
+                        backend = {name = backend.name; config = backend.config;};
+                    };
+                };
+        in lib.mkMerge (lib.mapAttrsToList processBackupTag (tags.backups or {}));
 
 
 
@@ -76,5 +88,6 @@ in {
             (lib.mkMerge (lib.mapAttrsToList (processService linksProcessor "links") config.naps.services))
         ];
         inputs.dependencies = lib.mkMerge (lib.mapAttrsToList (processService dependenciesProcessor "links") config.naps.services);
+        inputs.migrations = lib.mkMerge (lib.mapAttrsToList (processService backupTagsProcessors "migration") config.naps.services);
     };
 }

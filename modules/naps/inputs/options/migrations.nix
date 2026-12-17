@@ -31,7 +31,7 @@ let
                         description = "Selected ${name} name";
                         type = types.str;
                     };
-                    conf = lib.mkOption {
+                    config = lib.mkOption {
                         description = "Selected ${name} configuration";
                         type = types.anything;
                     };
