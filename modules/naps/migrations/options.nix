@@ -14,6 +14,10 @@ let
                 description = "Imports data from a backend";
                 type = types.functionTo types.path; #TODO should allow the user to specific which backup to import
             };
+            list = lib.mkOption {
+                description = "Lists all the backups of this rule";
+                type = types.path;
+            };
             applyRetentionPolicy = lib.mkOption {
                 description = "Purges the backend according to the retention rule";
                 type = types.path;
@@ -22,5 +26,12 @@ let
     };
 
 in {
-
+    options.migrations.perInstance = lib.mkOption {
+        description = "Migrations scripts for each instance";
+        type = migrationScripts;
+    };
+    options.migrations.perVM = lib.mkOption {
+        description = "Migrations scripts for each virtual machine";
+        type = migrationScripts;
+    };
 }

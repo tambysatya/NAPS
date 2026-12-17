@@ -57,6 +57,19 @@ let
         };
     };
 
+    checkOrchestrator =
+        instanceUID: ruleName: orchestrator@{name, ...}:
+        let orchestrators = config.naps.lib.migrations.orchestrators;
+        in assert (builtins.hasAttr name orchestrators) || throw "Unknown orchestrator for backup rule ${ruleName} of ${instanceUID}: ${name}";
+           utils.checkType "module/naps/inputs/options/migrations.nix" orchestrators.${name}.args orchestrator.config;
+    checkBackend =
+        instanceUID: ruleName: backend@{name, ...}:
+        let backends = config.naps.lib.migrations.backends;
+        in assert (builtins.hasAttr name backends) || throw "Unknown backend for backup rule ${ruleName} of ${instanceUID}: ${name}";
+           utils.checkType "module/naps/inputs/options/migrations.nix" backends.${name}.args backend.config;
+
+
+
 in {
 options.naps.inputs.migrations = lib.mkOption {
     description = ''
@@ -65,6 +78,15 @@ options.naps.inputs.migrations = lib.mkOption {
     '';
     type = types.attrsOf (types.attrsOf pipeline);
     default = {};
+    apply = 
+        lib.mapAttrs 
+            (instanceUID: 
+             lib.mapAttrs 
+                (ruleName: pipeline@{orchestrator, backend}:
+                {
+                    orchestrator = checkOrchestrator instanceUID ruleName orchestrator;
+                    backend = checkBackend instanceUID ruleName backend;
+                }));
 };
 }
 
