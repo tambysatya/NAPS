@@ -3,7 +3,6 @@ let
     types = lib.types;
     vmname = types.str;
 in rec {
-    deployementTag = types.enum ["test"]; #TODO check if there is only one primary across the napsstructure
 
 
     container = types.submodule  {
@@ -74,8 +73,8 @@ in rec {
             };
             tags = lib.mkOption {
                 description = "Specific tags to trigger specific behvavior";
-                type = types.listOf (types.oneOf [deployementTag types.str]);
-                default = [];
+                type = types.attrs;
+                default = {};
             };
             is = lib.mkOption {
                 description = "What is the service name.";

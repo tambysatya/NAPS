@@ -1,6 +1,6 @@
 {...}:
 {
     imports = [
-        ./rcloneS3.nix
+        ./s3.nix
     ];
 }

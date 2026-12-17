@@ -2,10 +2,9 @@
 let
 
     documentation = ''
-        A set of backup-rules which are a tuple containing
-            - the trigger policy: in which situation and how the backup is triggered
-            - the backend: where the data are stored
-        Type: Map BackupRuleName BackupRule
+        A set of backup-rules describing which backend
+        to use for occasional snapshots (allowing to
+        rollback data) and periodic backups.
     '';
 
     utils = import ./utils {inherit flakeRoot lib inputs path pkgs;};
@@ -23,19 +22,21 @@ let
             };
         };
     };
-    backupRule = types.submodule {
+    backups = types.submodule {
         options = {
-            when = lib.mkOption {
+            on-update = lib.mkOption {
                 description = ''
-                    The triggering policy: when this rule should be triggered
+                    Which backend to use before any update
                 '';
-                type = types.enum ["snapshot-on-update" "longterm-backup"];
+                type = types.nullOr backend;
+                default = null;
             };
-            backend = lib.mkOption {
+            periodic = lib.mkOption {
                 description = ''
-                    The selected backend on which the datas will be stored. 
+                    Which backend to use for periodic backups
                 '';
-                type = backend;
+                type = types.nullOr backend;
+                default = null;
             };
         };
     };
@@ -44,7 +45,7 @@ in {
 
     naps.lib.tags.backups = {
         inherit documentation;
-        type = types.attrsOf backupRule;
+        type = backups;
     };
 }
 

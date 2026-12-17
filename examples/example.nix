@@ -37,6 +37,19 @@
                     settings.trusted_proxies = [naps.topology.gateway];
                 };
             };
+            tags = {
+                backups = {
+                    on-update = {
+                        name = "s3";
+                        config = {
+                            region = "garage";
+                            retention = {
+                                keep-last = 0; # erase the snapshot after a successful update
+                            };
+                        };
+                    };
+                };
+            };
         };
     };
     defaultServices = {
