@@ -27,7 +27,7 @@ let
                     callback = 
                         ref: cmd:
                         ''
-                            
+                            set -x
                             ${lib.getExe (backend.read backendArgs instanceUID ruleName)} "$FILENAME"/${ref} | ${cmd}
                         '';
                 in pkgs.writeShellScriptBin "migration-${instanceUID}-${ruleName}-import" ''
