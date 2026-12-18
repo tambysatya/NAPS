@@ -31,8 +31,8 @@ let
                             ${lib.getExe (backend.read backendArgs instanceUID ruleName)} "$FILENAME"/${ref} | ${cmd}
                         '';
                 in pkgs.writeShellScriptBin "migration-${instanceUID}-${ruleName}-import" ''
-                        FILENAME="$1"
-                        ${lib.getExe (orchestrator.mkImport orchestratorArgs instanceUID callback)};
+                        export FILENAME="$1"
+                        ${lib.getExe (orchestrator.mkImport orchestratorArgs instanceUID callback)} $FILENAME;
                    '';
             list = 
                 pkgs.writeShellScriptBin "migration-${instanceUID}-${ruleName}-list"
