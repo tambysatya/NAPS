@@ -51,6 +51,8 @@ let
         pkgs.writeShellScriptBin "s3-read" 
             ''
                 ${header instanceUID ruleName}
+                set -x
+                echo "BACKUP_DATE: $1"
                 ${lib.getExe pkgs.rclone} cat "garage:${bucketName instanceUID ruleName}/$1"
             '';
 
