@@ -13,19 +13,20 @@ let
         let
             ip = config.naps.topology.vms.${utils.envHostUID env}.ip;
             scriptFile = pkgs.writeText "content-${commandName}" script;
+
             remoteCommand =
                 if utils.isContainer env
-                    then "nixos-container run ${lib.escapeShellArg (utils.envUID env)} -- bash -s"
-                    else "bash -s";
+                then "nixos-container run ${lib.escapeShellArg (utils.envUID env)} --"
+                else "";
+
         in
         pkgs.writeShellScript commandName ''
-            args=$(printf ' %q' "$@")
-
-            ssh root@${ip} \
-                -p ${lib.toString port} \
-                "${remoteCommand} --''${args}" \
+            ssh root@${ip} -p ${lib.toString port} \
+                ${lib.escapeShellArg remoteCommand} \
+                bash -s -- "$@" \
                 < ${scriptFile}
         '';
+
     /* Texts wrapppers */
     YELLOW="\\e[33m";
     NC="\\e[0m";   # No Color
