@@ -6,24 +6,31 @@ let
     mkSSHCommand =
         commandName:
         {
-            env,
+            env, # : DeployementEnv
             port ? 22,
-            script,
+            script, # : Text
         }:
         let
             ip = config.naps.topology.vms.${utils.envHostUID env}.ip;
             scriptFile = pkgs.writeText "content-${commandName}" script;
-
             remoteCommand =
                 if utils.isContainer env
-                then "nixos-container run ${lib.escapeShellArg (utils.envUID env)} --"
-                else "";
-
-        in
+                    then "nixos-container run ${lib.escapeShellArg (utils.envUID env)} -- bash -s"
+                    else "bash -s";
+        in /*pkgs.writeShellScript
+                commandName
+                ''
+                    ssh root@${ip} \
+                        -p ${lib.toString port} \
+                        '${remoteCommand}' \
+                        < ${scriptFile}
+                '';*/
         pkgs.writeShellScript commandName ''
-            ssh root@${ip} -p ${lib.toString port} \
-                ${lib.escapeShellArg remoteCommand} \
-                bash -s -- "$@" \
+            args=$(printf ' %q' "$@")
+
+            ssh root@${ip} \
+                -p ${lib.toString port} \
+                "bash -s --''${args}" \
                 < ${scriptFile}
         '';
 
