@@ -59,7 +59,7 @@ let
         pkgs.writeShellScriptBin "s3-write" 
             ''
                 ${header instanceUID ruleName}
-                ${lib.getExe pkgs.rclone} rcat "garage:${bucketName instanceUID ruleName}/$1"
+                ${lib.getExe pkgs.rclone} rcat "garage:${bucketName instanceUID ruleName}/$1 --s3-no-check-bucket"
             '';
     keepLast = 
     n: instanceUID: ruleName: relative_filepath: #TODO check
