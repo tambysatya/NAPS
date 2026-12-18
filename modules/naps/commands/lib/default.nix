@@ -23,7 +23,7 @@ let
 
             ssh root@${ip} \
                 -p ${lib.toString port} \
-                '${remoteCommand} --' "''${args}" \
+                "${remoteCommand} --''${args}" \
                 < ${scriptFile}
         '';
     /* Texts wrapppers */
