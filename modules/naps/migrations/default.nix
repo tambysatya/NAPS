@@ -16,10 +16,10 @@ let
                     callback = 
                         ref: cmd: #TODO problem
                         ''
+                            today=$(${pkgs.coreutils}/bin/date +%Y%m%d)
                             ${cmd} | ${lib.getExe (backend.write backendArgs instanceUID ruleName)} "$today"/${ref}
                         '';
                 in pkgs.writeShellScriptBin "migration-${instanceUID}-${ruleName}-export" ''
-                    today=$(${pkgs.coreutils}/bin/date +%Y%m%d)
                     ${lib.getExe (orchestrator.mkExport orchestratorArgs instanceUID callback)}
                 '';
             import = 
