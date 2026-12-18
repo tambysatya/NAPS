@@ -34,6 +34,14 @@ let
                 type = types.attrsOf types.path;
                 default = {};
             };
+            rebuild = lib.mkOption {
+                description = ''
+                    Rebuilds the configuration of the vm
+                    Map VMName Script
+                '';
+                type = types.attrsOf types.path;
+                default = {};
+            };
         };
     };
 in {
