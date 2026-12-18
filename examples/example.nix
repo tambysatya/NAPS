@@ -2,7 +2,7 @@
 let
     backup-tags = {
         on-update = {
-            name = "s3";
+            backend = "s3";
             config = {
                 region = "garage";
                 retention = {

@@ -60,11 +60,11 @@ let
         insname: ins@{tags,...}: srvuid: migration:
         let
             processBackupTag =
-                ruleName: backend@{name, config}: 
+                ruleName: {backend, config}: 
                 {
-                    ${insname}.${ruleName} = {
+                    ${insname} = {
                         orchestrator = {name = migration.orchestrator; config = migration.config;};
-                        backend = {name = backend.name; config = backend.config;};
+                        rules.${ruleName} = {backend = backend; config = config;};
                     };
                 };
         in lib.mkMerge (lib.mapAttrsToList processBackupTag (tags.backups or {}));

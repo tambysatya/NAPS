@@ -4,12 +4,12 @@ let
     utils = import "${flakeRoot}/lib" {inherit lib inputs;};
 
     processRule = 
-        instanceUID: ruleName: {orchestrator, bakend}:
+        instanceUID: orchestrator: ruleName: rule: 
         let
             orchestrator = config.naps.lib.migrations.orchestrators.${orchestrator.name};
             orchestratorArgs = orchestrator.config;
-            backend = config.naps.lib.migrations.backends.${backend.name};
-            backendArgs = backend.config;
+            backend = config.naps.lib.migrations.backends.${rule.backend};
+            backendArgs = rule.config;
         in {
             ${ruleName} = {
                 export = 
@@ -47,9 +47,30 @@ let
                     '';
             };
         };
+        
+        processInputs = 
+            instanceUID: {orchestrator, rules}: {};
+
+        addLinks = 
+            instanceUID: {orchestrator, rules}:
+            let
+                generateRuleLinks = 
+                    ruleName: rule:
+                    let
+                        backend = config.naps.lib.migrations.backends.${rule.backend};
+                        links = backend.links rule.config instanceUID ruleName;
+                        processLink = 
+                            linkType: links:
+                            let mkUID = config.naps.lib.links.${linkType}.accessuid;
+                            in lib.mkMerge (map (access: {${mkUID access} = access; })  links);
+                    in lib.mapAttrs processLink links;
+            in {
+                consumes = lib.mkMerge (lib.mapAttrsToList generateRuleLinks rules);
+            };
 
 in {
     imports = [
         ./options.nix
     ];
+    naps.inputs.links = lib.mapAttrs addLinks config.naps.inputs.migrations;
 }
