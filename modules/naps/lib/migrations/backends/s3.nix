@@ -48,7 +48,7 @@ let
 
     read = 
         args: instanceUID: ruleName:
-        pkgs.writeShellScriptBin "s3-read" 
+        pkgs.writeShellScript "s3-read" 
             ''
                 ${header instanceUID ruleName}
                 ${lib.getExe pkgs.rclone} cat "garage:${bucketName instanceUID ruleName}/$1"
@@ -56,14 +56,14 @@ let
 
     write = 
         args: instanceUID: ruleName:
-        pkgs.writeShellScriptBin "s3-write" 
+        pkgs.writeShellScript "s3-write" 
             ''
                 ${header instanceUID ruleName}
                 ${lib.getExe pkgs.rclone} rcat "garage:${bucketName instanceUID ruleName}/$1"
             '';
     keepLast = 
     n: instanceUID: ruleName: relative_filepath: #TODO check
-        pkgs.writeShellScriptBin "s3-keep-last" 
+        pkgs.writeShellScript "s3-keep-last" 
         ''
             set -euo pipefail
 
@@ -83,13 +83,13 @@ let
           '';
     ls = 
         args: instanceUID: ruleName:
-        pkgs.writeShellScriptBin "s3-ls"
+        pkgs.writeShellScript "s3-ls"
             ''
                 ${lib.getExe pkgs.rclone} lsf garage:${bucketName instanceUID ruleName}/$1
             '';
     rm = 
         args: instanceUID: ruleName:
-        pkgs.writeShellScriptBin "s3-check" 
+        pkgs.writeShellScript "s3-check" 
             ''
                 ${header instanceUID ruleName}
                 ${lib.getExe pkgs.rclone} deletefile "garage:${bucketName instanceUID ruleName}/$1"
@@ -97,7 +97,7 @@ let
 
     applyRetentionPolicy = 
         args: instanceUID: ruleName: backupRef:
-        pkgs.writeShellScriptBin "s3-apply-retention"
+        pkgs.writeShellScript "s3-apply-retention"
         ''
             echo "Warning: applyRetentionPolicy: not implemented
         '';

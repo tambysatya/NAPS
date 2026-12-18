@@ -64,7 +64,7 @@ let
                     What to do before any backup (e.g. shutdown the service, enable maintenance mode,...)
                 '';
                 type = with types; functionTo (functionTo path);
-                default = args: instanceUID: pkgs.writeShellScriptBin "default-prepare.sh" "";
+                default = args: instanceUID: pkgs.writeShellScript "default-prepare.sh" "";
             };
             finalize = lib.mkOption {
                 description = ''
@@ -72,7 +72,7 @@ let
                     What to do after any backup (e.g. restart the service, disable maintenance mode,...)
                 '';
                 type = with types; functionTo (functionTo path);
-                default = args: instanceUID: pkgs.writeShellScriptBin "default-finalize.sh" "";
+                default = args: instanceUID: pkgs.writeShellScript "default-finalize.sh" "";
             };
         };
     };

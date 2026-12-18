@@ -18,9 +18,9 @@ let
                         ''
                             ${cmd} | ${backend.write backendArgs instanceUID ruleName} "$today"/${ref}
                         '';
-                in pkgs.writeShellScriptBin "migration-${instanceUID}-${ruleName}-export" ''
+                in pkgs.writeShellScript "migration-${instanceUID}-${ruleName}-export" ''
                     today=$(date +%Y%m%d)
-                    ${orchestrator.mkExport orchestratorArgs instanceUID callback};
+                    ${orchestrator.mkExport orchestratorArgs instanceUID callback}
                 '';
             import = 
                 let
@@ -30,17 +30,17 @@ let
                             
                             ${backend.read backendArgs instanceUID ruleName} "$FILENAME"/${ref} | ${cmd}
                         '';
-                in pkgs.writeShellScriptBin "migration-${instanceUID}-${ruleName}-import" ''
+                in pkgs.writeShellScript "migration-${instanceUID}-${ruleName}-import" ''
                         FILENAME="$1"
                         ${orchestrator.mkExport orchestratorArgs instanceUID callback};
                    '';
             list = 
-                pkgs.writeShellScriptBin "migration-${instanceUID}-${ruleName}-list"
+                pkgs.writeShellScript "migration-${instanceUID}-${ruleName}-list"
                   ''
                     ${backend.ls backendArgs instanceUID ruleName}
                   '';
             applyRetentionPolicy =  #TODO
-                pkgs.writeShellScriptBin "migration-${instanceUID}-${ruleName}-applyRetentionPolicy" 
+                pkgs.writeShellScript "migration-${instanceUID}-${ruleName}-applyRetentionPolicy" 
                 ''
                     echo "NO RETENTION POLICY"
                 '';
