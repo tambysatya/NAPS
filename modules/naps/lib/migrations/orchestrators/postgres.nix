@@ -22,7 +22,7 @@ let
        orchestratorArgs@{databases,...}:
        instanceUID:
        callback: # data_ref -> restore_command -> script
-       pkgs.writeShellScript scriptName
+       pkgs.writeShellScriptBin scriptName
        ''
          ${callback (globalObjectsNames instanceUID) globalCommand}
          ${lib.concatMapStringsSep "\n"
@@ -44,7 +44,7 @@ let
        orchestratorArgs@{databases,...}:
        instanceUID:
        callback: # data_ref -> script
-       pkgs.writeShellScript "postgres-backup-clean"
+       pkgs.writeShellScriptBin "postgres-backup-clean"
        ''
          ${callback (globalObjectsNames instanceUID)}
          ${lib.concatMapStringsSep "\n"

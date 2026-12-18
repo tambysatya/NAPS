@@ -16,11 +16,11 @@ let
                     callback = 
                         ref: cmd: #TODO problem
                         ''
-                            ${cmd} | ${backend.write backendArgs instanceUID ruleName} "$today"/${ref}
+                            ${cmd} | ${lib.getExe (backend.write backendArgs instanceUID ruleName)} "$today"/${ref}
                         '';
-                in pkgs.writeShellScript "migration-${instanceUID}-${ruleName}-export" ''
+                in pkgs.writeShellScriptBin "migration-${instanceUID}-${ruleName}-export" ''
                     today=$(date +%Y%m%d)
-                    ${orchestrator.mkExport orchestratorArgs instanceUID callback}
+                    ${lib.getExe (orchestrator.mkExport orchestratorArgs instanceUID callback)}
                 '';
             import = 
                 let
@@ -28,19 +28,19 @@ let
                         ref: cmd:
                         ''
                             
-                            ${backend.read backendArgs instanceUID ruleName} "$FILENAME"/${ref} | ${cmd}
+                            ${lib.getExe (backend.read backendArgs instanceUID ruleName)} "$FILENAME"/${ref} | ${cmd}
                         '';
-                in pkgs.writeShellScript "migration-${instanceUID}-${ruleName}-import" ''
+                in pkgs.writeShellScriptBin "migration-${instanceUID}-${ruleName}-import" ''
                         FILENAME="$1"
-                        ${orchestrator.mkExport orchestratorArgs instanceUID callback};
+                        ${lib.getExe (orchestrator.mkExport orchestratorArgs instanceUID callback)};
                    '';
             list = 
-                pkgs.writeShellScript "migration-${instanceUID}-${ruleName}-list"
+                pkgs.writeShellScriptBin "migration-${instanceUID}-${ruleName}-list"
                   ''
-                    ${backend.ls backendArgs instanceUID ruleName}
+                    ${lib.getExe (backend.ls backendArgs instanceUID ruleName)}
                   '';
             applyRetentionPolicy =  #TODO
-                pkgs.writeShellScript "migration-${instanceUID}-${ruleName}-applyRetentionPolicy" 
+                pkgs.writeShellScriptBin "migration-${instanceUID}-${ruleName}-applyRetentionPolicy" 
                 ''
                     echo "NO RETENTION POLICY"
                 '';
