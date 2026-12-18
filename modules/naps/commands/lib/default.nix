@@ -17,14 +17,15 @@ let
                 if utils.isContainer env
                     then "nixos-container run ${lib.escapeShellArg (utils.envUID env)} -- bash -s"
                     else "bash -s";
-        in pkgs.writeShellScript
-                commandName
-                ''
+        in 
+            pkgs.writeShellScript commandName
+                 ''
                     ssh root@${ip} \
                         -p ${lib.toString port} \
-                        "${remoteCommand} $(printf "%q " "$@")" \
-                        < ${scriptFile}
+                        "${remoteCommand} ${script} $(printf "%q " "$@")" \
                 '';
+
+                
         /*
         in pkgs.writeShellScript
                 commandName
