@@ -20,6 +20,7 @@ let
         in 
             pkgs.writeShellScript commandName
                  ''
+                    set -x
                     ssh root@${ip} \
                         -p ${lib.toString port} \
                         "${remoteCommand} ${script} $(printf "%q " "$@")" \
