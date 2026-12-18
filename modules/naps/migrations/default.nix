@@ -37,6 +37,7 @@ let
             list = 
                 pkgs.writeShellScriptBin "migration-${instanceUID}-${ruleName}-list"
                   ''
+                    set -x
                     ${lib.getExe (backend.ls backendArgs instanceUID ruleName)}
                   '';
             applyRetentionPolicy =  #TODO
