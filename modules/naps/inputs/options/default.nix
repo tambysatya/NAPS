@@ -4,6 +4,8 @@ let
 
 in {
     imports = [
+        ./packages.nix
+
         ./assets.nix
         ./endpoints.nix
         ./links.nix

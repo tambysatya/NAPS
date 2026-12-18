@@ -66,10 +66,23 @@ let
                 consumes = lib.mkMerge (lib.mapAttrsToList generateRuleLinks rules);
             };
 
+    addPackages = 
+        instanceUID: rules:
+        let
+            envuid = utils.insEnvUID (config.naps.envs.instances.${instanceUID});
+            addRulePackages = 
+                ruleName: rule:
+                [rule.import rule.export rule.applyRetentionPolicy rule.list];
+
+        in {
+            ${envuid} = builtins.concatLists (lib.mapAttrsToList addRulePackages rules);
+        };
 in {
     imports = [
         ./options.nix
     ];
     naps.inputs.links = lib.mapAttrs addLinks config.naps.inputs.migrations;
     naps.migrations.perInstance = lib.mapAttrs processInputs config.naps.inputs.migrations;
+
+    naps.inputs.packages = lib.mkMerge (lib.mapAttrsToList addPackages config.naps.migrations.perInstance);
 }

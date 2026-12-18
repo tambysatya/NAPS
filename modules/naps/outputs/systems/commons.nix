@@ -41,7 +41,7 @@ let
                     enable = true;
                     defaultEditor = true;
                 };
-                environment.systemPackages = systemPackages;
+                environment.systemPackages = systemPackages ++ (config.naps.inputs.packages.${vmname} or []);
                 networking.hostName = vmname;
                 users = lib.mkMerge (allUsers ++ [(mkUser "haproxy" {service="haproxy"; uid=10000;})]);
 
@@ -64,7 +64,7 @@ let
                     ]; #trust the root-ca
                     environment.etc."root_ca.crt".text = builtins.readFile "${path}/.secrets/git/root_ca.crt";
                     environment.etc."intermediate_ca.crt".text = builtins.readFile "${path}/.secrets/git/intermediate_ca.crt";
-                    environment.systemPackages = systemPackages;
+                    environment.systemPackages = systemPackages ++ (config.naps.inputs.packages.${utils.envUID ctenv} or []);
                     system.stateVersion = "26.05";
                     nix.settings.experimental-features = ["nix-command" "flakes"]; #enable flakes
                 };
