@@ -15,7 +15,7 @@ let
                     {
                       env = utils.insEnv ins;   
                       port = 22;
-                      script = builtins.readFile script;
+                      script = builtins.readFile (lib.getExe script);
                     };
         in ''
             set -euo pipefail
