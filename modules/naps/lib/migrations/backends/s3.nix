@@ -85,6 +85,7 @@ let
         args: instanceUID: ruleName:
         pkgs.writeShellScriptBin "s3-ls"
             ''
+                set -x
                 ${lib.getExe pkgs.rclone} lsf garage:${bucketName instanceUID ruleName}/ --dirs-only
             '';
     rm = 
