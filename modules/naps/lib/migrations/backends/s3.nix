@@ -1,4 +1,4 @@
-{flakeRoot, inputs, config, lib, pkgs,...}:
+{path, flakeRoot, inputs, config, lib, pkgs,...}:
 let
     types = import "${flakeRoot}/lib/types" {inherit inputs lib;};
     utils = import "${flakeRoot}/lib" {inherit inputs lib;};
@@ -15,7 +15,7 @@ let
               export RCLONE_CONFIG_GARAGE_TYPE=s3
               export RCLONE_CONFIG_GARAGE_PROVIDER=Other
               export RCLONE_CONFIG_GARAGE_ENDPOINT="s3.${config.naps.topology.domain}"
-              export RCLONE_CONFIG_GARAGE_ACCESS_KEY_ID="${builtins.readFile "${utils.paths.git}/${utils.s3_key_id access}"}"
+              export RCLONE_CONFIG_GARAGE_ACCESS_KEY_ID="${builtins.readFile "${path}/${utils.paths.git}/${utils.s3_key_id access}"}"
               export RCLONE_CONFIG_GARAGE_SECRET_ACCESS_KEY=$(cat /var/lib/secrets/${utils.s3_key access})
               export RCLONE_CONFIG_GARAGE_REGION=garage
               export RCLONE_CONFIG_GARAGE_ENV_AUTH=false

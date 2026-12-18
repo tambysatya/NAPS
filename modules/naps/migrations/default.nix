@@ -4,52 +4,50 @@ let
     utils = import "${flakeRoot}/lib" {inherit lib inputs;};
 
     processRule = 
-        instanceUID: orchestrator: ruleName: rule: 
+        instanceUID: orchestratorDescription: ruleName: rule: 
         let
-            orchestrator = config.naps.lib.migrations.orchestrators.${orchestrator.name};
-            orchestratorArgs = orchestrator.config;
+            orchestrator = config.naps.lib.migrations.orchestrators.${orchestratorDescription.name};
+            orchestratorArgs = orchestratorDescription.config;
             backend = config.naps.lib.migrations.backends.${rule.backend};
             backendArgs = rule.config;
         in {
-            ${ruleName} = {
-                export = 
-                    let
-                        callback = 
-                            ref: cmd: #TODO problem
-                            ''
-                                ${cmd} | ${backend.write backendArgs instanceUID ruleName} "$today"/${ref}
-                            '';
-                    in pkgs.writeShellScriptBin "migration-${instanceUID}-${ruleName}-export" ''
-                        today=$(date +%Y%m%d)
+            export = 
+                let
+                    callback = 
+                        ref: cmd: #TODO problem
+                        ''
+                            ${cmd} | ${backend.write backendArgs instanceUID ruleName} "$today"/${ref}
+                        '';
+                in pkgs.writeShellScriptBin "migration-${instanceUID}-${ruleName}-export" ''
+                    today=$(date +%Y%m%d)
+                    ${orchestrator.mkExport orchestratorArgs instanceUID callback};
+                '';
+            import = 
+                let
+                    callback = 
+                        ref: cmd:
+                        ''
+                            
+                            ${backend.read backendArgs instanceUID ruleName} "$FILENAME"/${ref} | ${cmd}
+                        '';
+                in pkgs.writeShellScriptBin "migration-${instanceUID}-${ruleName}-import" ''
+                        FILENAME="$1"
                         ${orchestrator.mkExport orchestratorArgs instanceUID callback};
-                    '';
-                import = 
-                    let
-                        callback = 
-                            ref: cmd:
-                            ''
-                                
-                                ${backend.read backendArgs instanceUID ruleName} "$FILENAME"/${ref} | ${cmd}
-                            '';
-                    in pkgs.writeShellScriptBin "migration-${instanceUID}-${ruleName}-import" ''
-                            FILENAME="$1"
-                            ${orchestrator.mkExport orchestratorArgs instanceUID callback};
-                       '';
-                list = 
-                    pkgs.writeShellScriptBin "migration-${instanceUID}-${ruleName}-list"
-                      ''
-                        ${backend.ls backendArgs instanceUID ruleName}
-                      '';
-                applyRetentionPolicy =  #TODO
-                    pkgs.writeShellScriptBin "migration-${instanceUID}-${ruleName}-applyRetentionPolicy" 
-                    ''
-                        echo "NO RETENTION POLICY"
-                    '';
-            };
+                   '';
+            list = 
+                pkgs.writeShellScriptBin "migration-${instanceUID}-${ruleName}-list"
+                  ''
+                    ${backend.ls backendArgs instanceUID ruleName}
+                  '';
+            applyRetentionPolicy =  #TODO
+                pkgs.writeShellScriptBin "migration-${instanceUID}-${ruleName}-applyRetentionPolicy" 
+                ''
+                    echo "NO RETENTION POLICY"
+                '';
         };
         
         processInputs = 
-            instanceUID: {orchestrator, rules}: {};
+            instanceUID: {orchestrator, rules}: lib.mapAttrs (processRule instanceUID orchestrator) rules;
 
         addLinks = 
             instanceUID: {orchestrator, rules}:
@@ -73,4 +71,5 @@ in {
         ./options.nix
     ];
     naps.inputs.links = lib.mapAttrs addLinks config.naps.inputs.migrations;
+    naps.migrations.perInstance = lib.mapAttrs processInputs config.naps.inputs.migrations;
 }

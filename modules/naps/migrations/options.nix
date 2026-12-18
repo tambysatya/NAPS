@@ -29,12 +29,18 @@ let
     };
 
 in {
-    options.migrations.perInstance = lib.mkOption {
-        description = "Migrations scripts for each instance";
-        type = migrationScripts;
+    options.naps.migrations.perInstance = lib.mkOption {
+        description = ''
+            Migrations scripts for each instance
+            Type: Map InstanceUID (Map RuleName Scripts)
+        '';
+        type = types.attrsOf (types.attrsOf migrationScripts);
     };
-    options.migrations.perVM = lib.mkOption {
-        description = "Migrations scripts for each virtual machine";
-        type = migrationScripts;
+    options.naps.migrations.perVM = lib.mkOption {
+        description = ''
+            Migrations scripts for each virtual machine
+            Type: Map InstanceUID (Map RuleName Scripts)
+        '';
+        type = types.attrsOf (types.attrsOf migrationScripts);
     };
 }

@@ -64,7 +64,10 @@ let
         instanceUID: orchestrator@{name, ...}:
         let orchestrators = config.naps.lib.migrations.orchestrators;
         in assert (builtins.hasAttr name orchestrators) || throw "Unknown orchestrator for ${instanceUID}: ${name}";
-           utils.checkType "module/naps/inputs/options/migrations.nix" orchestrators.${name}.args orchestrator.config;
+           {
+            inherit name;
+            config = utils.checkType "module/naps/inputs/options/migrations.nix" orchestrators.${name}.args orchestrator.config;
+        };
     checkBackend =
         instanceUID: ruleName: rule@{backend, ...}:
         let backends = config.naps.lib.migrations.backends;
