@@ -18,7 +18,7 @@ let
             };
             backup = lib.mkOption {
                 description = "Backups the persistent data. Map ServiceUID (Map RuleName Script)";
-                default = config.naps.migrations.perInstance; #TODO ssh
+                readOnly = true;
             };
             restart = lib.mkOption {
                 description = "Restarts a given service instance. Map ServiceUID Script";

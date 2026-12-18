@@ -50,6 +50,7 @@ in {
         ./options
 
         ./assets.nix
+        ./backups.nix
     ];
     config.naps.commands.main = 
         pkgs.writeShellScript 

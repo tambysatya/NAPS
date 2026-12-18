@@ -30,9 +30,11 @@ let
     YELLOW="\\e[33m";
     NC="\\e[0m";   # No Color
     yellow = str: "${YELLOW}${str}${NC}";
+    BOLD="\\033[1m";
+    bold = str: "${BOLD}${str}\\033[22m";
 
 in
 utils // {
     inherit mkSSHCommand;
-    inherit yellow;
+    inherit yellow bold;
 }
