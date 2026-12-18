@@ -52,7 +52,7 @@ let
             ''
                 ${header instanceUID ruleName}
                 set -x
-                echo "BACKUP_DATE: $1"
+                echo "BACKUP_DATE: $1" >&2
                 ${lib.getExe pkgs.rclone} cat "garage:${bucketName instanceUID ruleName}/$1"
             '';
 
