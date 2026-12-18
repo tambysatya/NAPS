@@ -85,13 +85,15 @@ let
         args: instanceUID: ruleName:
         pkgs.writeShellScriptBin "s3-ls"
             ''
-                set -x
+                set -euo pipefail
+                ${header instanceUID ruleName}
                 ${lib.getExe pkgs.rclone} lsf garage:${bucketName instanceUID ruleName}/ --dirs-only
             '';
     rm = 
         args: instanceUID: ruleName:
         pkgs.writeShellScriptBin "s3-check" 
             ''
+                set -euo pipefail
                 ${header instanceUID ruleName}
                 ${lib.getExe pkgs.rclone} deletefile "garage:${bucketName instanceUID ruleName}/$1"
             '';
