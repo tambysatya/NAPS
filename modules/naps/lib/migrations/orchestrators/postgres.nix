@@ -33,13 +33,13 @@ let
     mkExport = 
         mkScript     
             "postgres-backup-export"
-            "pg_dumpall -U postgres --global-only"
-            (database: "pg_dump -U postgres -Fc ${database}");
+            "${pkgs.postgres}/bin/pg_dumpall -U postgres --global-only"
+            (database: "${pkgs.postgres}/bin/pg_dump -U postgres -Fc ${database}");
     mkImport = 
         mkScript 
             "postgres-backup-import"
-            "psql -U postgres -d postgres"
-            (database: "pg_restore -U postgres -d ${database}");
+            "${pkgs.postgres}/bin/psql -U postgres -d postgres"
+            (database: "${pkgs.postgres}/bin/pg_restore -U postgres -d ${database}");
     mkClean = 
        orchestratorArgs@{databases,...}:
        instanceUID:
