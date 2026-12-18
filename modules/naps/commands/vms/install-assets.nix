@@ -3,7 +3,7 @@
 /* Assets-related commands. */
 
 let
-    utils = import ./lib {inherit flakeRoot inputs lib config pkgs;};
+    utils = import ../lib {inherit flakeRoot inputs lib config pkgs;};
 
     mkInstallScript =
         vmname: scriptContent:

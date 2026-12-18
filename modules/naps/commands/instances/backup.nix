@@ -3,22 +3,24 @@
 /* Backup/Migration related commands */
 
 let
-    utils = import ./lib {inherit flakeRoot inputs lib config pkgs;};
+    utils = import ../lib {inherit flakeRoot inputs lib config pkgs;};
 
     processScript =
         instanceUID: script: description:
         let 
             ins = config.naps.envs.instances.${instanceUID};
+            remoteCmd = 
+                utils.mkSSHCommand
+                    "remote-backup-process"
+                    {
+                      env = utils.insEnv ins;   
+                      port = 22;
+                      script = builtins.readFile script;
+                    };
         in ''
             set -euo pipefail
             echo -e "${utils.yellow description}"
-            ${utils.mkSSHCommand
-                "remote-backup-process"
-                {
-                  env = utils.insEnv ins;   
-                  port = 22;
-                  inherit script;
-                }}
+            ${remoteCmd}
         '';
     processRule = 
         instanceUID: ruleName: rule:

@@ -49,8 +49,9 @@ in {
     imports = [
         ./options
 
-        ./assets.nix
-        ./backups.nix
+        ./infrastructure
+        ./vms
+        ./instances
     ];
     config.naps.commands.main = 
         pkgs.writeShellScript 

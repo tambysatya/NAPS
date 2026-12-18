@@ -9,5 +9,7 @@ let
 in {
     imports = [
         ./options.nix
+
+        ./install-assets.nix
     ];
 }
