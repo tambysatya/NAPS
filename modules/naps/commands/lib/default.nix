@@ -3,29 +3,29 @@ let
     utils = import "${flakeRoot}/lib" {inherit lib inputs;};
 
     /* Runs a command on a remote environment */
-    mkSSHCommand = 
-        commandName: 
+    mkSSHCommand =
+        commandName:
         {
-            env, # : DeployementEnv 
-            port ? 22,  
-            script, # : Text
+            env,
+            port ? 22,
+            script,
         }:
-        let 
-            ip = config.naps.topology.vms.${utils.envHostUID env}.ip; 
+        let
+            ip = config.naps.topology.vms.${utils.envHostUID env}.ip;
             scriptFile = pkgs.writeText "content-${commandName}" script;
-            remoteCommand = 
+            remoteCommand =
                 if utils.isContainer env
                     then "nixos-container run ${lib.escapeShellArg (utils.envUID env)} -- bash -s"
                     else "bash -s";
-        in pkgs.writeShellScript 
-                commandName 
-                '' 
-                    ssh root@${ip} \
-                        -p ${lib.toString port} \
-                        '${remoteCommand} -- "$@"'\
-                        < ${scriptFile}
-                '';
+        in
+        pkgs.writeShellScript commandName ''
+            args=$(printf ' %q' "$@")
 
+            ssh root@${ip} \
+                -p ${lib.toString port} \
+                '${remoteCommand} --' "''${args}" \
+                < ${scriptFile}
+        '';
     /* Texts wrapppers */
     YELLOW="\\e[33m";
     NC="\\e[0m";   # No Color
