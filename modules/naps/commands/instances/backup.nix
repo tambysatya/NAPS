@@ -27,7 +27,7 @@ let
         with utils; {
             export = processScript instanceUID rule.export "Launch export of ${bold instanceUID} into backend ${bold ruleName}";
             import = processScript instanceUID rule.import "Launch import of ${bold instanceUID} from backend ${bold ruleName}";
-            list = processScript instanceUID rule.import "Listing backups of ${bold instanceUID} in backend ${bold ruleName}";
+            list = processScript instanceUID rule.list "Listing backups of ${bold instanceUID} in backend ${bold ruleName}";
             applyRetentionPolicy = processScript instanceUID rule.applyRetentionPolicy "Applying retention policy on ${bold instanceUID} in backend ${bold ruleName}";
         };
     processRules = instanceUID: lib.mapAttrs (processRule instanceUID);
