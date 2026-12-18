@@ -87,7 +87,7 @@ let
             ''
                 set -euo pipefail
                 ${header instanceUID ruleName}
-                ${lib.getExe pkgs.rclone} lsf garage:${bucketName instanceUID ruleName}/ --dirs-only
+                ${lib.getExe pkgs.rclone} lsf garage:${bucketName instanceUID ruleName}/ 
             '';
     rm = 
         args: instanceUID: ruleName:
