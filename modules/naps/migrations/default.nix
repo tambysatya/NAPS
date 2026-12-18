@@ -32,7 +32,7 @@ let
                         '';
                 in pkgs.writeShellScriptBin "migration-${instanceUID}-${ruleName}-import" ''
                         FILENAME="$1"
-                        ${lib.getExe (orchestrator.mkExport orchestratorArgs instanceUID callback)};
+                        ${lib.getExe (orchestrator.mkImport orchestratorArgs instanceUID callback)};
                    '';
             list = 
                 pkgs.writeShellScriptBin "migration-${instanceUID}-${ruleName}-list"
