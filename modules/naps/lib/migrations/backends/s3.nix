@@ -59,6 +59,7 @@ let
         pkgs.writeShellScriptBin "s3-write" 
             ''
                 ${header instanceUID ruleName}
+                set -x
                 ${lib.getExe pkgs.rclone} rcat "garage:${bucketName instanceUID ruleName}/$1 --s3-no-check-bucket"
             '';
     keepLast = 
@@ -86,6 +87,7 @@ let
         pkgs.writeShellScriptBin "s3-ls"
             ''
                 set -euo pipefail
+                set -x
                 ${header instanceUID ruleName}
                 ${lib.getExe pkgs.rclone} lsf garage:${bucketName instanceUID ruleName}/ 
             '';
