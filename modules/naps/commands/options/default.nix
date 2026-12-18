@@ -17,9 +17,8 @@ let
                 default = {};
             };
             backup = lib.mkOption {
-                description = "Backups the persistent data. Map ServiceUID Script";
-                type = types.attrsOf types.path;
-                default = {};
+                description = "Backups the persistent data. Map ServiceUID (Map RuleName Script)";
+                default = config.naps.migrations.perInstance; #TODO ssh
             };
             restart = lib.mkOption {
                 description = "Restarts a given service instance. Map ServiceUID Script";
@@ -78,11 +77,11 @@ let
                 description  = "Assets-related scripts";
                 type = assets;
             };
+            */
             instances = lib.mkOption {
                 description  = "ServiceInstances administration";
                 type = instances;
             };
-            */
             vms = lib.mkOption {
                 description  = "Virtual-Machines administration";
                 type = vms;
@@ -94,6 +93,17 @@ let
             help = lib.mkOption {
                 description = "NAPS help";
                 type = types.str;
+                default = ''
+                    cat <<-EOF
+                    Usage: naps <command>
+
+                    Commands:
+                        instances: Instance-specific commands
+                        vms : VM-specific commands
+                        infra : Global commands (genreate-assets,...)
+                    EOF
+                '';
+                /*
                 default = ''
                     cat <<-EOF
                     Usage: naps <command>
@@ -111,6 +121,7 @@ let
                         update <vm>: build and deploy the configuration of a specific vm
                     EOF
                 '';
+                */
             };
 
         };
