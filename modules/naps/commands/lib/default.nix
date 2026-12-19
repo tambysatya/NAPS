@@ -16,7 +16,7 @@ let
             remoteCommand =
                 if utils.isContainer env
                     then "nixos-container run ${lib.escapeShellArg (utils.envUID env)} -- bash -s"
-                    else "bash -s";
+                    else ''bash -s -- $(printf '%q ' "$@"'';
         in pkgs.writeShellScript
                 commandName
                 ''

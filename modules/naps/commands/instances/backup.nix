@@ -6,7 +6,7 @@ let
     utils = import ../lib {inherit flakeRoot inputs lib config pkgs;};
 
     processScript =
-        {instanceUID, script, description, args ? ""}:
+        {instanceUID, script, description}:
         let 
             ins = config.naps.envs.instances.${instanceUID};
             remoteCmd = 
@@ -16,7 +16,6 @@ let
                       env = utils.insEnv ins;   
                       port = 22;
                       script = '' 
-                        ${lib.optionalString (args != "") "set -- ${args}"}
                         ${builtins.readFile (lib.getExe script)}
                       '';
                     };
@@ -29,7 +28,7 @@ let
         instanceUID: ruleName: rule:
         with utils; {
             export = processScript {inherit instanceUID; script = rule.export; description = "Launch export of ${bold instanceUID} into backend ${bold ruleName}";};
-            import = processScript {inherit instanceUID; script = rule.import; description = "Launch import of ${bold instanceUID} from backend ${bold ruleName}: ${bold "$1"}"; args = "$1";};
+            import = processScript {inherit instanceUID; script = rule.import; description = "Launch import of ${bold instanceUID} from backend ${bold ruleName}: ${bold "$1"}";};
             list = processScript {inherit instanceUID; script = rule.list; description = "Listing backups of ${bold instanceUID} in backend ${bold ruleName}";};
             applyRetentionPolicy = processScript {inherit instanceUID; script = rule.applyRetentionPolicy; description =  "Applying retention policy on ${bold instanceUID} in backend ${bold ruleName}";};
         };
