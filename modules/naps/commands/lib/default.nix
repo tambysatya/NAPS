@@ -24,7 +24,7 @@ let
                     remote_args=$(printf ' %q' "$@")
                     ssh root@${ip} \
                         -p ${lib.toString port} \
-                        '${remoteCommand}' \
+                        "${remoteCommand}" \
                         < ${scriptFile}
                 '';
 
