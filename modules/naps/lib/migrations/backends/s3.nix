@@ -61,7 +61,7 @@ let
             ''
                 ${header instanceUID ruleName}
                 set -x
-                ${lib.getExe pkgs.rclone} rcat "garage:${bucketName instanceUID ruleName}/$1 --s3-no-check-bucket"
+                ${lib.getExe pkgs.rclone} rcat "garage:${bucketName instanceUID ruleName}/$1"
             '';
     keepLast = 
     n: instanceUID: ruleName: relative_filepath: #TODO check
