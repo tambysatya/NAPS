@@ -5,6 +5,26 @@ let
     types = import "${flakeRoot}/lib/types" {inherit lib inputs;};
     
 
+    orchestatorConf = types.submodule {
+        options = {
+            orchestrator = lib.mkOption {
+                description = ''
+                    Name of the selected orchestrator, that will be run on the provider to extract
+                    the data related to this link
+                '';
+                type = types.str;
+            };
+            mkConfig = lib.mkOption {
+                description = ''
+                    How to generate the specific orchestrator configuration, based on the links 
+                    consumed by the client
+                    type: [Access] -> OrchestratorConf
+                '';
+                type = types.functionTo types.anything;
+            };
+        };
+    };
+
     linkProvider = types.submodule {
         options = {
             endpoints = lib.mkOption {
@@ -35,7 +55,16 @@ let
                 description = "A script that should wait until the link is up";
                 type = types.str;
             };
-
+            storesData = lib.mkOption {
+                description = ''
+                    If set, this link stores some data for the consumer on the provider (e.g. 
+                    for databases or s3 links). Therefore, a backup orchestrator should be
+                    provided in order to generate a script that backups everything related
+                    to a consumer
+                '';
+                type = types.nullOr orchestatorConf;
+                default = null;
+            };
         };
     };
 
