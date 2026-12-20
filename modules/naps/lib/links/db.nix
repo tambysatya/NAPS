@@ -26,6 +26,15 @@ let
         };
     };
 
+    storesData =
+        {
+            orchestrator = "postgres";
+            mkConfig = accesses: # [ access ]
+                {
+                    databases = map (builtins.getAttr "database") accesses;
+                };
+        };
+
 in {
 
 naps.lib.links.postgres = {
@@ -42,6 +51,7 @@ naps.lib.links.postgres = {
         done
         echo "Connected to postgres"
         '';
+    inherit storesData;
 };
 }
 

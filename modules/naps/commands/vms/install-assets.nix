@@ -9,7 +9,7 @@ let
         vmname: scriptContent:
         let 
             uploadAssets = ''
-                echo -e "${utils.yellow "Uploading assets on ${vmname}."}"
+                echo -e "${utils.yellow "Uploading assets on ${utils.bold vmname}."}"
                 scp -r \
                     ${utils.paths.perVM}/${vmname} \
                     root@${config.naps.envs.all.${vmname}.ip}:${vmname}-assets 
@@ -19,12 +19,12 @@ let
                 export PREFIX=/
                 export SRCPREFIX=/root/${vmname}-assets
                 
-                echo -e "${utils.yellow "Installing assets on ${vmname}."}"
+                echo -e "${utils.yellow "Installing assets on ${utils.bold vmname}."}"
                 ${scriptContent}
 
                 echo -e "${utils.yellow "Cleaning the remote assets directory"}"
                 rm -R ${vmname}-assets
-            '';
+            ''; #TODO also reload the services ?? but if we want not to reload ALL the services (only the one that have changed) it is a stateful operation. Maybe rebuild switch instead ? Or do it in a more global subcomand
             installAssets = 
                 utils.mkSSHCommand 
                     "remote-install-assets-${vmname}.sh" 
