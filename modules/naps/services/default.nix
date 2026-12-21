@@ -55,6 +55,7 @@ let
         in lib.mkMerge (lib.mapAttrsToList processLink links);
 
 
+    /*
 
     backupTagsProcessors= 
         insname: ins@{tags,...}: srvuid: migration:
@@ -68,7 +69,29 @@ let
                     };
                 };
         in lib.mkMerge (lib.mapAttrsToList processBackupTag (tags.backups or {}));
-
+    */
+    generateMigrations = 
+        srvname: srv@{migration, links, ...}: insname: ins@{tags, ...}:
+        let
+            dataLinks = lib.filterAttrs (linkname: link: config.naps.lib.links.${linkname}.storesData != null) links;
+            processDataLink = 
+                linkname: link@{accesses,...}:
+                let
+                    storesData = config.naps.lib.links.${linkname}.storesData;
+                    inherit (storesData) orchestrator mkConfig;
+                    providers = config.naps.links.all.${linkname}.providers;
+                in lib.mapAttrs (k: v: {inherit orchestrator; config = mkConfig accesses.${linkname}}) providers;
+            processBackupTag =
+                ruleName: {backend, config}: 
+                {
+                    ${insname} = {
+                        orchestrator = {name = migration.orchestrator; config = migration.config;};
+                        rules.${ruleName} = {backend = backend; config = config;};
+                        # links = lib.ma
+                    };
+                };
+        in lib.mkMerge (lib.mapAttrsToList processBackupTag (tags.backups or {}));
+        
 
 
     /* Applies a "processor" function on each instance */
@@ -88,6 +111,11 @@ in {
             (lib.mkMerge (lib.mapAttrsToList (processService linksProcessor "links") config.naps.services))
         ];
         inputs.dependencies = lib.mkMerge (lib.mapAttrsToList (processService dependenciesProcessor "links") config.naps.services);
-        inputs.migrations = lib.mkMerge (lib.mapAttrsToList (processService backupTagsProcessors "migration") config.naps.services);
+        inputs.migrations = 
+            lib.mkMerge 
+                (lib.mapAttrsToList  
+                    (srvname: srv: lib.mkMerge (lib.mapAttrsToList (generateMigrations srvname srv) srv.instances))
+                    config.naps.services);
+        #inputs.migrations = lib.mkMerge (lib.mapAttrsToList (processService backupTagsProcessors "migration") config.naps.services);
     };
 }

@@ -28,7 +28,7 @@ let
 
     storesData =
         {
-            orchestrator = "postgres";
+            orchestrator = "postgres"; # TODO use a different orchestrator that outputs only the databases of the link (not the global symbols nor the other databases)
             mkConfig = accesses: # [ access ]
                 {
                     databases = map (builtins.getAttr "database") accesses;
