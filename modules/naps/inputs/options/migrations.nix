@@ -26,6 +26,18 @@ let
             };
         };
 
+    orchestrator = types.submodule {
+                options = {
+                    name = lib.mkOption {
+                        description = "Selected orchestrator";
+                        type = types.str;
+                    };
+                    config = lib.mkOption {
+                        description = "Selected orchestrator configuration";
+                        type = types.anything;
+                    };
+                };
+            };
     backend = types.submodule {
         options = {
             backend = lib.mkOption {
@@ -40,12 +52,24 @@ let
     };
     pipeline = types.submodule {
         options = {
-            orchestrator = 
-                mkFunction "orchestrator" 
+            orchestrator = lib.mkOption {
+                description = 
                     ''
                         The orchestrator is chosen by the service and knows the logics of the permanent datas.
                         Thus, it calls (possibly multiple times) the backends functions accordingly.
                     '';
+                type = orchestrator;
+            };
+            links = lib.mkOption {
+                description = ''
+                   If the considered instance uses some links to store data (e.g. postgres, s3...), these links should
+                   be specified here. The module will generate scripts on all of the instances running these dependencies
+                   in order to specifically backup the informations related to the considered instance.
+                   type: Map InstanceUID Orchestrator
+                '';
+                type = types.attrsOf orchestrator;
+                default = {};
+            };
             rules = lib.mkOption {
                 description = 
                     ''
@@ -78,10 +102,11 @@ let
         };
 
     checkPipeline = 
-        instanceUID: {orchestrator,rules}:
+        instanceUID: {orchestrator,rules, links}:
             let orchestrator' = checkOrchestrator instanceUID orchestrator;
                 rules' = lib.mapAttrs (checkBackend instanceUID) rules;
-            in {orchestrator = orchestrator'; rules = rules';} ;
+                links' = lib.mapAttrs checkOrchestrator links;
+            in {orchestrator = orchestrator'; rules = rules'; links = links';} ;
 
 
 

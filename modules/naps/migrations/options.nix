@@ -27,20 +27,37 @@ let
             };
         };
     };
+    ruleScripts = types.submodule {
+        options = {
+            local = lib.mkOption {
+                description = "Script that should be run on the considered instance";
+                type = migrationScripts;
+            };
+            links = lib.mkOption {
+                description = "Script that should be run on the instances storing data through a link";
+                type = types.attrsOf migrationScripts;
+                default = {};
+            };
+        };
+    };
 
 in {
     options.naps.migrations.perInstance = lib.mkOption {
         description = ''
-            Migrations scripts for each instance
-            Type: Map InstanceUID (Map RuleName Scripts)
+            Migrations scripts for each instance. Note since each
+            Type: Map InstanceUID (Map RuleName RuleScripts)
+
         '';
-        type = types.attrsOf (types.attrsOf migrationScripts);
+        type = types.attrsOf (types.attrsOf ruleScripts);
+        default = {};
     };
     options.naps.migrations.perVM = lib.mkOption {
         description = ''
             Migrations scripts for each virtual machine
-            Type: Map InstanceUID (Map RuleName Scripts)
+            Type: Map InstanceUID (Map RuleName RuleScripts)
+
         '';
-        type = types.attrsOf (types.attrsOf migrationScripts);
+        type = types.attrsOf (types.attrsOf ruleScripts);
+        default = {};
     };
 }

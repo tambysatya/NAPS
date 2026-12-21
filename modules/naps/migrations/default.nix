@@ -3,8 +3,8 @@
 let
     utils = import "${flakeRoot}/lib" {inherit lib inputs;};
 
-    processRule = 
-        instanceUID: orchestratorDescription: ruleName: rule: 
+    processOrchestrator = 
+        instanceUID: ruleName: rule: orchestratorDescription: 
         let
             orchestrator = config.naps.lib.migrations.orchestrators.${orchestratorDescription.name};
             orchestratorArgs = orchestratorDescription.config;
@@ -47,11 +47,16 @@ let
                 '';
         };
         
+        processRule = 
+            instanceUID: orchestrator: links: ruleName: rule: {
+                local = processOrchestrator instanceUID ruleName rule orchestrator ;
+                links = lib.mapAttrs (_: processOrchestrator instanceUID ruleName rule) links;
+            };
         processInputs = 
-            instanceUID: {orchestrator, rules}: lib.mapAttrs (processRule instanceUID orchestrator) rules;
+            instanceUID: {orchestrator, links, rules}: lib.mapAttrs (processRule instanceUID orchestrator links) rules;
 
-        addLinks = 
-            instanceUID: {orchestrator, rules}:
+        addBackendsLinks = 
+            instanceUID: {orchestrator, rules, ...}:
             let
                 generateRuleLinks = 
                     ruleName: rule:
@@ -82,7 +87,7 @@ in {
     imports = [
         ./options.nix
     ];
-    naps.inputs.links = lib.mapAttrs addLinks config.naps.inputs.migrations;
+    naps.inputs.links = lib.mapAttrs addBackendsLinks config.naps.inputs.migrations;
     naps.migrations.perInstance = lib.mapAttrs processInputs config.naps.inputs.migrations;
 
     naps.inputs.packages = lib.mkMerge (lib.mapAttrsToList addPackages config.naps.migrations.perInstance);
