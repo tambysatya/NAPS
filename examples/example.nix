@@ -14,12 +14,6 @@ let
 in {
   #imports = [inputs.small-lab.nixosModules.naps];
   config.naps.topology = {
-/*
-    flakePath = location;
-    secretsPath = ".secrets";
-    caURL = "ca.local.fr";
-*/
-
     provisioner = {
         hostname = "provisioning.local";
         ips = ["192.168.1.200"];

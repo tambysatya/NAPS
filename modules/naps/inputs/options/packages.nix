@@ -12,6 +12,7 @@ in {
             type: Map EnvUID [Path]
         '';
         type = types.attrsOf (types.listOf types.path);
+        apply = lib.mapAttrs (_: lib.unique);
     };
 }
 

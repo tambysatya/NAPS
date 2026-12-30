@@ -75,14 +75,26 @@ let
     addPackages = 
         instanceUID: rules:
         let
-            envuid = utils.insEnvUID (config.naps.envs.instances.${instanceUID});
             addRulePackages = 
-                ruleName: rule:
-                [rule.import rule.export rule.applyRetentionPolicy rule.list];
+                 ruleName: insuid: rule@{import, export,...}:
+                let
+                    envuid = utils.insEnvUID (config.naps.envs.instances.${insuid});
+                in {
+                    ${envuid} = [rule.import rule.export rule.applyRetentionPolicy rule.list];
+                };
+            addAllRulesScripts =
+                ruleName: rule@{links, local}:
+                lib.mkMerge [
+                    (addRulePackages ruleName instanceUID local)
+                    (lib.mkMerge 
+                        (lib.mapAttrsToList 
+                            (addRulePackages ruleName)
+                            links))
+                ];
+                
 
-        in {
-            ${envuid} = builtins.concatLists (lib.mapAttrsToList addRulePackages rules);
-        };
+        in lib.mkMerge (lib.mapAttrsToList addAllRulesScripts rules);
+
 in {
     imports = [
         ./options.nix

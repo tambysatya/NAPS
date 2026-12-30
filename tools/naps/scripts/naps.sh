@@ -1,4 +1,4 @@
-
+set -x 
 naps_plan(){
     print_vms "$(red DESTROY:)" "$DESTROYED_VMS"
     print_vms "$(green NEW:)" "$NEW_VMS"
@@ -187,8 +187,8 @@ elif [[ "$1" == "help" || "$1" == "-h" || "$1" == "--help" ]]; then
 	exit 0
 fi
 
-SSH=$(nix eval .#naps.topology.provisioner.ssh --json | jq -r '. // empty')
-ALL_VMS=$(nix eval .#naps.topology.vms --json | jq -r 'keys[]' | sort)
+SSH=$(nix eval .#infra.topology.provisioner.ssh --json | jq -r '. // empty')
+ALL_VMS=$(nix eval .#infra.topology.vms --json | jq -r 'keys[]' | sort)
 
 VM_DEPLOYED=""
 if [[ -e "terraform.tfstate" ]]; then
