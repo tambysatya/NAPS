@@ -4,7 +4,7 @@ let
     utils = import "${flakeRoot}/lib" {inherit lib inputs;};
 
     processOrchestrator = 
-        instanceUID: ruleName: rule: orchestratorDescription: 
+        instanceUID: ruleName: dir: rule: orchestratorDescription: 
         let
             orchestrator = config.naps.lib.migrations.orchestrators.${orchestratorDescription.name};
             orchestratorArgs = orchestratorDescription.config;
@@ -16,7 +16,7 @@ let
                     callback = 
                         ref: cmd: #TODO problem
                         ''
-                            ${cmd} | ${lib.getExe (backend.write backendArgs instanceUID ruleName)} "$TODAY"/${ref}
+                            ${cmd} | ${lib.getExe (backend.write backendArgs instanceUID ruleName)} "$TODAY"/${dir}/${ref}
                         '';
                 in pkgs.writeShellScriptBin "migration-${instanceUID}-${ruleName}-export" ''
                     export TODAY=$(${pkgs.coreutils}/bin/date +%Y%m%d-%H%M%S)
@@ -28,7 +28,7 @@ let
                         ref: cmd:
                         ''
                             set -x
-                            ${lib.getExe (backend.read backendArgs instanceUID ruleName)} "$FILENAME"/${ref} | ${cmd}
+                            ${lib.getExe (backend.read backendArgs instanceUID ruleName)} "$FILENAME"/${dir}/${ref} | ${cmd}
                         '';
                 in pkgs.writeShellScriptBin "migration-${instanceUID}-${ruleName}-import" ''
                         export FILENAME="$1"
@@ -49,8 +49,8 @@ let
         
         processRule = 
             instanceUID: orchestrator: links: ruleName: rule: {
-                local = processOrchestrator instanceUID ruleName rule orchestrator ;
-                links = lib.mapAttrs (_: processOrchestrator instanceUID ruleName rule) links;
+                local = processOrchestrator instanceUID ruleName "local" rule orchestrator ;
+                links = lib.mapAttrs (linkname: processOrchestrator instanceUID ruleName "links/${linkname}" rule) links;
             };
         processInputs = 
             instanceUID: {orchestrator, links, rules}: lib.mapAttrs (processRule instanceUID orchestrator links) rules;
