@@ -75,19 +75,19 @@ let
         let
             dataLinks = lib.filterAttrs (linkname: link: config.naps.lib.links.${linkname}.storesData != null) links;
             processDataLink = 
-                linkname: link@{accesses,...}:
+                linkname: accesses:
                 let
                     storesData = config.naps.lib.links.${linkname}.storesData;
                     inherit (storesData) orchestrator mkConfig;
                     providers = config.naps.links.all.${linkname}.providers;
-                in lib.mapAttrs (k: v: {inherit orchestrator; config = mkConfig accesses.${linkname}}) providers;
+                in lib.mapAttrs (k: v: {name = orchestrator; config = mkConfig accesses;}) providers;
             processBackupTag =
                 ruleName: {backend, config}: 
                 {
                     ${insname} = {
                         orchestrator = {name = migration.orchestrator; config = migration.config;};
                         rules.${ruleName} = {backend = backend; config = config;};
-                        # links = lib.ma
+                        links = lib.mkMerge (lib.mapAttrsToList processDataLink dataLinks);
                     };
                 };
         in lib.mkMerge (lib.mapAttrsToList processBackupTag (tags.backups or {}));

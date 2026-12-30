@@ -114,7 +114,7 @@ in {
 options.naps.inputs.migrations = lib.mkOption {
     description = ''
         Generic scripts for data migrations and backups
-        type : Map InstanceUID Pipeline where PipeLine = {orchestrator, Map RuleName Backend}
+        type : Map InstanceUID Pipeline where PipeLine = {orchestrator, links, Map RuleName Backend}
     '';
     type = types.attrsOf pipeline;
     default = {};

@@ -47,6 +47,7 @@ in {
         "pg-backup".is = "postgres";
         "nc-main" = {
             is = "nextcloud";
+            tags.backups = backup-tags;
             config = {naps, ...}: {
                 services.nextcloud = {
                     settings.trusted_proxies = [naps.topology.gateway];

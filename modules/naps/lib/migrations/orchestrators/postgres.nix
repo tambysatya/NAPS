@@ -58,7 +58,6 @@ in {
 config.naps.lib.migrations.orchestrators.postgres = {
    documentation = "Orchestrator generating and restoring stdio flux using pg_dump and pg_restore. Outputs the global objects as well";
    args = orchestrator_args;
-   acceptedOutput = ["stdio"];
    inherit mkExport mkImport mkClean;
 };
 }

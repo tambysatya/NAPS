@@ -25,15 +25,6 @@ let
                 type = types.nullOr types.raw;
                 default = null;
             };
-            acceptedOutput = lib.mkOption {
-                description = ''
-                    The type of output target generated/consumed by the orchestrator, e.g.:
-                        stdio: reads a stream directly
-                        disks: reads a device (e.g. for snapshots)
-                        directory: reads a filesystem directory
-                '';
-                type = types.listOf types.str;
-            };
 
             mkImport = lib.mkOption {
                 description = ''

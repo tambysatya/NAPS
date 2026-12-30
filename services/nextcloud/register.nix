@@ -45,6 +45,11 @@ naps.services.nextcloud = {
         services.nginx.virtualHosts.${hostname}.listen = [ {inherit addr; port=80;}];
     };
 
+    migration = {
+        orchestrator = "tar";
+        config.directories =  ["/var/lib/nextcloud/config" "/var/lib/nextcloud/data" "/var/lib/nextcloud/store-apps"];
+    };
+
 };
 
 }

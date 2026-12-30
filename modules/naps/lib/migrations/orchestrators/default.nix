@@ -3,5 +3,6 @@
 {
     imports = [
         ./postgres.nix
+        ./tar.nix
     ];
 }
