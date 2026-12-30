@@ -22,6 +22,23 @@ let libtypes = lib.types;
             };
         };
     };
+
+    commands = types.submodule {
+        options = {
+            enable-maintenance-mode = lib.mkOption {
+                description = "How to enable the maintenance mode. Usually triggered prior to any backup (or when a dependency is in maintenance mode)";
+                type = types.str;
+                default = "";
+                apply = x: assert (x != "") || builtins.trace ("Warning: enable-maintenance-mode: not specified"); x;
+            };
+            disable-maintenance-mode = lib.mkOption {
+                description = "How to disable the maintenance mode. Usually triggered prior to any backup (or when a dependency is in maintenance mode)";
+                type = types.str;
+                default = "";
+                apply = x: assert (x != "") || builtins.trace ("Warning: disable-maintenance-mode: not specified"); x;
+            };
+        };
+    };
     serviceOptions = types.submodule {
             options = {
                 provides =  lib.mkOption {
@@ -54,6 +71,10 @@ let libtypes = lib.types;
                     apply = x:
                         assert (x == null || builtins.hasAttr x.orchestrator config.naps.lib.migrations.orchestrators) || throw "Unknown migration orchestrator ${x.orchestrator}.";
                         x;
+                };
+                maintenance = lib.mkOption {
+                    description = "Some maintenance commands";
+                    type = commands;
                 };
                 endpoints = lib.mkOption {
                     description = "Various endpoints exposed by the service";
