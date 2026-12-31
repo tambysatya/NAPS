@@ -48,23 +48,6 @@ let
                 '';
                 type = orchestratorCommand;
             };
-
-            prepare = lib.mkOption {
-                description = ''
-                    type: OrchestratorArgs -> ServiceUID -> script
-                    What to do before any backup (e.g. shutdown the service, enable maintenance mode,...)
-                '';
-                type = with types; functionTo (functionTo path);
-                default = args: instanceUID: pkgs.writeShellScript "default-prepare.sh" "";
-            };
-            finalize = lib.mkOption {
-                description = ''
-                    type: OrchestratorArgs -> ServiceUID -> script
-                    What to do after any backup (e.g. restart the service, disable maintenance mode,...)
-                '';
-                type = with types; functionTo (functionTo path);
-                default = args: instanceUID: pkgs.writeShellScript "default-finalize.sh" "";
-            };
         };
     };
 in 

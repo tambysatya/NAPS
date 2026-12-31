@@ -11,5 +11,6 @@ in {
         ./options.nix
 
         ./backup.nix
+        ./shutdown.nix
     ];
 }

@@ -11,7 +11,7 @@ let
                     Shutdown a given service instance (and all its dependencies).
                     Map ServiceUID Script
                 '';
-                type = types.attrsOf types.path;
+                type = types.attrsOf types.str; #TODO replace types.path
                 default = {};
             };
             backup = lib.mkOption {
