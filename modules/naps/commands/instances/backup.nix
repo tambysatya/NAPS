@@ -20,7 +20,7 @@ let
         in ''
             set -euo pipefail
             echo -e "${utils.yellow description}"
-            ${remoteCmd} $@
+            ${remoteCmd} "$@"
         '';
     processRule = 
         ruleName: 
