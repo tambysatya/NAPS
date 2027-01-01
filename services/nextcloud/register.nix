@@ -49,6 +49,10 @@ naps.services.nextcloud = {
         orchestrator = "tar";
         config.directories =  ["/var/lib/nextcloud/config" "/var/lib/nextcloud/data" "/var/lib/nextcloud/store-apps"];
     };
+    maintenance = {
+        enable-maintenance-mode = "/run/current-system/sw/bin/nextcloud-occ maintenance:mode --on";
+        disable-maintenance-mode = "/run/current-system/sw/bin/nextcloud-occ maintenance:mode --off"; #TODO check if the path is correct
+    };
 
 };
 

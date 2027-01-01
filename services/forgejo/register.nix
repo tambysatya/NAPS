@@ -41,6 +41,10 @@ naps.services.forgejo = {
     persistent = {
         "/var/lib/forgejo" = { shareable=true; inherit owner reload; group = null;};
     };
+    maintenance = {
+        enable-maintenance-mode = "systemctl stop forgejo.service";
+        disable-maintenance-mode = "systemctl start forgejo.service";
+    };
 
 
 };

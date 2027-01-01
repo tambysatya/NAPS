@@ -31,6 +31,10 @@ naps.services.hydra ={
     path = ./.;
     users."hydra" = {service ="hydra"; uid=10007;};
     inherit links endpoints;
+    maintenance = {
+        enable-maintenance-mode = "systemctl stop hydra-server.service";
+        disable-maintenance-mode = "systemctl start hydra-server.service";
+    };
     configureListen = addr: {
         services = {
             hydra.listenHost = addr;

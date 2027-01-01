@@ -32,6 +32,10 @@ naps.services.openldap = {
     configureListen = addr: {
         services.openldap.urlList = ["ldap://${addr}" "ldaps://${addr}" "ldapi://"];
     };
+    maintenance = {
+        enable-maintenance-mode = "systemctl stop openldap.service";
+        disable-maintenance-mode = "systemctl start openldap.service";
+    };
 };
 
 }

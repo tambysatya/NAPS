@@ -22,6 +22,11 @@ naps.services.step-ca = {
     configureListen = addr: {
         services.step-ca.address = addr;
     };
+    maintenance = {
+        enable-maintenance-mode = "systemctl stop step-ca.service";
+        disable-maintenance-mode = "systemctl start step-ca.service";
+    };
+
 };
 }
 

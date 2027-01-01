@@ -34,6 +34,10 @@ naps.services.keycloak = {
     configureListen = addr: {
         services.keycloak.settings.http-host = addr;
     };
+    maintenance = {
+        enable-maintenance-mode = "systemctl stop keycloak.service";
+        disable-maintenance-mode = "systemctl start keycloak.service";
+    };
 };
 
 }
