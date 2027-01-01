@@ -32,10 +32,10 @@ let
                 let ins = config.naps.envs.instances.${uid};
                     env = utils.insEnv ins;
                     cmd = config.naps.services.${ins.is}.maintenance.${command-name};
-                in ''
+                in lib.optionalString (cmd != "") ''
                     ${utils.mkSSHCommand command-name {inherit env; script = cmd;}} # processing ${uid}
                 '';
-        in lib.concatMapStringsSep "\n" genScript topsort;
+        in pkgs.writeShellScriptBin "${insUID}-${command-name}" (lib.concatMapStringsSep "\n" genScript topsort);
 
 in {
     config.naps.commands.subcommands.instances.shutdown = lib.mapAttrs (mkScript "enable-maintenance-mode" false) config.naps.envs.instances;

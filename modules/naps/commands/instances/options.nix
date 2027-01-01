@@ -11,12 +11,12 @@ let
                     Shutdown a given service instance (and all its dependencies).
                     Map ServiceUID Script
                 '';
-                type = types.attrsOf types.str; #TODO replace types.path
+                type = types.attrsOf types.path;
                 default = {};
             };
             backup = lib.mkOption {
-                description = "Backups the persistent data. Map ServiceUID (Map RuleName Script)";
-                readOnly = true;
+                description = "Backups the persistent data. Map ServiceUID (Map RuleName (Map Command Script))";
+                type = types.attrsOf (types.attrsOf (types.attrsOf types.path));
             };
             restart = lib.mkOption {
                 description = "Restarts a given service instance. Map ServiceUID Script";

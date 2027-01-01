@@ -8,11 +8,10 @@ let
         {
             env, # : DeployementEnv
             port ? 22,
-            script, # : Text
+            script, # storePath
         }:
         let
             ip = config.naps.topology.vms.${utils.envHostUID env}.ip;
-            scriptFile = pkgs.writeText "content-${commandName}" script;
             remoteCommand =
                 if utils.isContainer env
                     then "nixos-container run ${lib.escapeShellArg (utils.envUID env)} -- bash -s"
@@ -25,7 +24,7 @@ let
                     ssh root@${ip} \
                         -p ${lib.toString port} \
                         "${remoteCommand}" \
-                        < ${scriptFile}
+                        < ${script}
                 '';
 
     /* Texts wrapppers */
