@@ -50,8 +50,8 @@ naps.services.nextcloud = {
         config.directories =  ["/var/lib/nextcloud/config" "/var/lib/nextcloud/data" "/var/lib/nextcloud/store-apps"];
     };
     maintenance = {
-        enable-maintenance-mode = "/run/current-system/sw/bin/nextcloud-occ maintenance:mode --on";
-        disable-maintenance-mode = "/run/current-system/sw/bin/nextcloud-occ maintenance:mode --off"; #TODO check if the path is correct
+        enable-maintenance-mode = pkgs.writeShellScript "nextcloud-maintenance-on" "/run/current-system/sw/bin/nextcloud-occ maintenance:mode --on";
+        disable-maintenance-mode = pkgs.writeShellScript "nextcloud-maintenance-off" "/run/current-system/sw/bin/nextcloud-occ maintenance:mode --off"; #TODO check if the path is correct
     };
 
 };

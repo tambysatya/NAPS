@@ -27,15 +27,15 @@ let libtypes = lib.types;
         options = {
             enable-maintenance-mode = lib.mkOption {
                 description = "How to enable the maintenance mode. Usually triggered prior to any backup (or when a dependency is in maintenance mode)";
-                type = types.str;
-                default = "";
-                apply = x: assert (x != "") || builtins.trace ("Warning: enable-maintenance-mode: not specified") true; x;
+                type = types.nullOr types.path;
+                default = null;
+                apply = x: assert (x != null) || builtins.trace ("Warning: enable-maintenance-mode: not specified") true; x;
             };
             disable-maintenance-mode = lib.mkOption {
                 description = "How to disable the maintenance mode. Usually triggered prior to any backup (or when a dependency is in maintenance mode)";
-                type = types.str;
-                default = "";
-                apply = x: assert (x != "") || builtins.trace ("Warning: disable-maintenance-mode: not specified") true; x;
+                type = types.nullOr types.path;
+                default = null;
+                apply = x: assert (x != null) || builtins.trace ("Warning: disable-maintenance-mode: not specified") true; x;
             };
         };
     };

@@ -1,4 +1,4 @@
-{lib, inputs, config,...}:
+{lib, inputs, config, pkgs, ...}:
 
 let
 
@@ -9,8 +9,8 @@ naps.services.step-renew = {
     links = {"ssl-ca"=[{reload = ["step-renew.service"];}];};
     configureListen = addr: {}; # no listening service
     maintenance = {
-        enable-maintenance-mode = "systemctl stop step-renew.service";
-        disable-maintenance-mode = "systemctl start step-renew.service";
+        enable-maintenance-mode = pkgs.writeShellScript "step-renew-stop" "systemctl stop step-renew.service";
+        disable-maintenance-mode = pkgs.writeShellScript "step-renew-start" "systemctl start step-renew.service";
     };
 
 };

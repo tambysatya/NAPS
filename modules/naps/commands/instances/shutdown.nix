@@ -32,7 +32,7 @@ let
                 let ins = config.naps.envs.instances.${uid};
                     env = utils.insEnv ins;
                     cmd = config.naps.services.${ins.is}.maintenance.${command-name};
-                in lib.optionalString (cmd != "") ''
+                in lib.optionalString (cmd != null) ''
                     ${utils.mkSSHCommand command-name {inherit env; script = cmd;}} # processing ${uid}
                 '';
         in pkgs.writeShellScriptBin "${insUID}-${command-name}" (lib.concatMapStringsSep "\n" genScript topsort);

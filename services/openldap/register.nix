@@ -33,8 +33,8 @@ naps.services.openldap = {
         services.openldap.urlList = ["ldap://${addr}" "ldaps://${addr}" "ldapi://"];
     };
     maintenance = {
-        enable-maintenance-mode = "systemctl stop openldap.service";
-        disable-maintenance-mode = "systemctl start openldap.service";
+        enable-maintenance-mode = pkgs.writeShellScript "openldap-stop" "systemctl stop openldap.service";
+        disable-maintenance-mode = pkgs.writeShellScript "openldap-start" "systemctl start openldap.service";
     };
 };
 

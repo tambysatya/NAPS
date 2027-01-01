@@ -35,8 +35,8 @@ naps.services.keycloak = {
         services.keycloak.settings.http-host = addr;
     };
     maintenance = {
-        enable-maintenance-mode = "systemctl stop keycloak.service";
-        disable-maintenance-mode = "systemctl start keycloak.service";
+        enable-maintenance-mode = pkgs.writeShellScript "keycloak-stop" "systemctl stop keycloak.service";
+        disable-maintenance-mode = pkgs.writeShellScript "keycloak-start" "systemctl start keycloak.service";
     };
 };
 

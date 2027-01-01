@@ -42,8 +42,8 @@ naps.services.forgejo = {
         "/var/lib/forgejo" = { shareable=true; inherit owner reload; group = null;};
     };
     maintenance = {
-        enable-maintenance-mode = "systemctl stop forgejo.service";
-        disable-maintenance-mode = "systemctl start forgejo.service";
+        enable-maintenance-mode = pkgs.writeShellScript "forgejo-stop" "systemctl stop forgejo.service";
+        disable-maintenance-mode = pkgs.writeShellScript "forgejo-start" "systemctl start forgejo.service";
     };
 
 

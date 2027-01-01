@@ -1,4 +1,4 @@
-{lib, inputs, config,...}:
+{lib, inputs, config, pkgs,...}:
 
 let 
     topology = config.naps.topology;
@@ -23,8 +23,8 @@ naps.services.step-ca = {
         services.step-ca.address = addr;
     };
     maintenance = {
-        enable-maintenance-mode = "systemctl stop step-ca.service";
-        disable-maintenance-mode = "systemctl start step-ca.service";
+        enable-maintenance-mode = pkgs.writeShellScript "step-ca-stop" "systemctl stop step-ca.service";
+        disable-maintenance-mode = pkgs.writeShellScript "step-ca-start" "systemctl start step-ca.service";
     };
 
 };

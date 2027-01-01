@@ -1,4 +1,4 @@
-{flakeRoot, lib, inputs, config,...}:
+{flakeRoot, lib, inputs, config, pkgs,...}:
 
 let
 
@@ -32,8 +32,8 @@ naps.services.hydra ={
     users."hydra" = {service ="hydra"; uid=10007;};
     inherit links endpoints;
     maintenance = {
-        enable-maintenance-mode = "systemctl stop hydra-server.service";
-        disable-maintenance-mode = "systemctl start hydra-server.service";
+        enable-maintenance-mode = pkgs.writeShellScript "hydra-stop" "systemctl stop hydra-server.service";
+        disable-maintenance-mode = pkgs.writeShellScript "hydra-start" "systemctl start hydra-server.service";
     };
     configureListen = addr: {
         services = {
