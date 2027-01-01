@@ -23,7 +23,7 @@ let
                 ${scriptContent}
 
                 echo -e "${utils.yellow "Cleaning the remote assets directory"}"
-                rm -R ${vmname}-assets
+                rm -R "$SRCPREFIX"
             ''; #TODO also reload the services ?? but if we want not to reload ALL the services (only the one that have changed) it is a stateful operation. Maybe rebuild switch instead ? Or do it in a more global subcomand
             installAssets = 
                 utils.mkSSHCommand 
