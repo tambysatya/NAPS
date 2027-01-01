@@ -24,21 +24,22 @@ let
         in (develop' starting_node {}).result;
 
     mkScript =
-        command: # attrName of service.maintenace
+        command-name: # attrName of service.maintenace
         reverse: #if set to true, the topsort is reversed
         insUID: _:
         let topsort = if reverse then lib.reverseList (develop insUID) else develop insUID;
             genScript = uid:
                 let ins = config.naps.envs.instances.${uid};
                     env = utils.insEnv ins;
-                    cmd = config.naps.services.${ins.is}.maintenance.${command};
+                    cmd = config.naps.services.${ins.is}.maintenance.${command-name};
                 in ''
-                    ${cmd} # processing ${uid}
+                    ${utils.mkSSHCommand command-name {inherit env; script = cmd;}} # processing ${uid}
                 '';
         in lib.concatMapStringsSep "\n" genScript topsort;
 
 in {
     config.naps.commands.subcommands.instances.shutdown = lib.mapAttrs (mkScript "enable-maintenance-mode" false) config.naps.envs.instances;
+    config.naps.commands.subcommands.instances.restart = lib.mapAttrs (mkScript "disable-maintenance-mode" true) config.naps.envs.instances;
 }
 
 
