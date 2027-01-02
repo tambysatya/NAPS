@@ -15,7 +15,7 @@ let
                     root@${config.naps.envs.all.${vmname}.ip}:${vmname}-assets 
 
             '';
-            remoteScript = ''
+            remoteScript = pkgs.writeShellScript "install-assets-${vmname}" ''
                 export PREFIX=/
                 export SRCPREFIX=/root/${vmname}-assets
                 
