@@ -18,6 +18,7 @@ let
             remoteScript = ''
                 export PREFIX=/
                 export SRCPREFIX=/root/${vmname}-assets
+                ${lib.getExe pkgs.whoami}
                 
                 echo -e "${utils.yellow "Installing assets on ${utils.bold vmname}."}"
                 ${scriptContent}
